@@ -1,24 +1,37 @@
 import React, { useState } from 'react';
 import {
+  Ambulance,
   BadgeCheck,
   CheckCircle2,
   Cpu,
-  FileText,
   HeartHandshake,
+  IndianRupee,
   Lock,
   Mic,
   MicOff,
   PhoneCall,
-  Pill,
   Send,
+  Shield,
   ShieldAlert,
   ShieldBan,
   Square,
+  Stethoscope,
   Sun,
   Volume2
 } from 'lucide-react';
 import { COPY } from '../data/i18n';
 import { BHASHINI_LANG_CODES } from '../lib/bhashini';
+import {
+  CarePrivacyArt,
+  CheckInSunArt,
+  DigitalIdQrArt,
+  GoaSunriseBackdrop,
+  MedicineVisualArt,
+  SeniorPortraitAvatar,
+  ServicesPassbookArt,
+  SosBeaconArt,
+  VoiceComplaintArt
+} from './SeniorVisuals';
 import type {
   ConsentSettings,
   IntentResult,
@@ -95,19 +108,30 @@ export const SeniorHome: React.FC<Props> = ({
 
   return (
     <div className="home-split">
-      {/* LEFT STAGE: The Living Voice Companion */}
+      {/* LEFT STAGE: The Living Voice Companion with Goa Sunrise Motif */}
       <section className="voice-sanctuary" aria-label="Voice Companion">
-        <div className="hero-meta-row">
-          <div className="hero-date-pill">
-            <Sun size={14} style={{ color: 'var(--accent)' }} />
-            <span>{todayLabel}</span>
+        <GoaSunriseBackdrop />
+        <div className="sanctuary-content">
+          <div className="hero-meta-row">
+            <div className="hero-date-pill">
+              <Sun size={14} style={{ color: 'var(--accent)' }} />
+              <span>{todayLabel}</span>
+            </div>
+            <span className="bhashini-micro-tag">
+              <Cpu size={12} /> BHASHINI {BHASHINI_LANG_CODES[lang].native} [{BHASHINI_LANG_CODES[lang].bhashini}]
+            </span>
           </div>
-          <span className="bhashini-micro-tag">
-            <Cpu size={12} /> BHASHINI {BHASHINI_LANG_CODES[lang].native} [{BHASHINI_LANG_CODES[lang].bhashini}]
-          </span>
-        </div>
 
-        <p className="greeting-line">{c.greeting}</p>
+          <p className="greeting-line">{c.greeting}</p>
+
+          {/* 3-Step Visual Pictogram Guide (Zero Reading Needed) */}
+          <div className="visual-steps" aria-hidden="true">
+            <span className="v-step"><Mic size={13} /> 1. Speak</span>
+            <span className="v-arrow">&rarr;</span>
+            <span className="v-step"><Volume2 size={13} /> 2. Listen</span>
+            <span className="v-arrow">&rarr;</span>
+            <span className="v-step v-step-green"><CheckCircle2 size={13} /> 3. Confirm</span>
+          </div>
 
         <div className="mic-wrap">
           <div className="mic-halo">
@@ -212,17 +236,18 @@ export const SeniorHome: React.FC<Props> = ({
             {lastIntent?.inlineCard === 'digital_id' && (
               <div className="id-card" style={{ marginBottom: 10, padding: 14 }} data-testid="inline-digital-id">
                 <div className="id-card-top" style={{ paddingBottom: 8, marginBottom: 8 }}>
-                  <div>
-                    <span style={{ fontSize: '0.68rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
-                      GOA DIGITAL SENIOR ID &amp; KTC BUS PASS
-                    </span>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 800, marginTop: 2 }}>
-                      {senior.name} ({senior.age}y) - {senior.id}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <SeniorPortraitAvatar size={46} />
+                    <div>
+                      <span style={{ fontSize: '0.68rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
+                        GOA DIGITAL SENIOR ID &amp; KTC BUS PASS
+                      </span>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>
+                        {senior.name} ({senior.age}y) - {senior.id}
+                      </div>
                     </div>
                   </div>
-                  <span className="badge badge-green">
-                    <BadgeCheck size={14} /> 50% KTC
-                  </span>
+                  <DigitalIdQrArt size={46} />
                 </div>
                 <div className="id-grid">
                   <div>
@@ -230,8 +255,8 @@ export const SeniorHome: React.FC<Props> = ({
                     <span className="id-v">{senior.dsssStatus}</span>
                   </div>
                   <div>
-                    <span className="id-k">Blood &amp; Helplines</span>
-                    <span className="id-v">{senior.bloodGroup} | 112 · 108 · 14567</span>
+                    <span className="id-k">Bus Pass &amp; Helplines</span>
+                    <span className="id-v">50% KTC | 112 · 108 · 14567</span>
                   </div>
                 </div>
               </div>
@@ -346,27 +371,56 @@ export const SeniorHome: React.FC<Props> = ({
           </button>
         </form>
 
-        {/* 6 Crisp Spoken Phrases */}
+        {/* 6 Crisp Pictorial Voice Chips */}
         <div className="sample-prompts-wrap">
           <p className="sample-label">{c.tryVoiceLabel}</p>
           <div className="sample-grid">
-            {c.samplePrompts.map((p, idx) => (
-              <button
-                key={p.label}
-                type="button"
-                className="sample-chip"
-                onClick={() => onSamplePhrase(p.text)}
-                data-testid={`sample-prompt-${idx}`}
-              >
-                <Mic size={15} style={{ flexShrink: 0, color: 'var(--accent)' }} />
-                <span>{p.label}</span>
-              </button>
-            ))}
+            {c.samplePrompts.map((p, idx) => {
+              const chipIcon =
+                idx === 0 ? (
+                  <IndianRupee size={15} />
+                ) : idx === 1 ? (
+                  <ShieldBan size={15} />
+                ) : idx === 2 ? (
+                  <BadgeCheck size={15} />
+                ) : idx === 3 ? (
+                  <Stethoscope size={15} />
+                ) : idx === 4 ? (
+                  <PhoneCall size={15} />
+                ) : (
+                  <Lock size={15} />
+                );
+              const toneClass =
+                idx === 1
+                  ? 'chip-ico-red'
+                  : idx === 0
+                    ? 'chip-ico-amber'
+                    : idx === 2
+                      ? 'chip-ico-navy'
+                      : idx === 3
+                        ? 'chip-ico-teal'
+                        : idx === 4
+                          ? 'chip-ico-green'
+                          : 'chip-ico-purple';
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  className="sample-chip"
+                  onClick={() => onSamplePhrase(p.text)}
+                  data-testid={`sample-prompt-${idx}`}
+                >
+                  <span className={`chip-ico ${toneClass}`}>{chipIcon}</span>
+                  <span>{p.label}</span>
+                </button>
+              );
+            })}
           </div>
+        </div>
         </div>
       </section>
 
-      {/* RIGHT STAGE: The Senior's Living Day - All Core Features Above the Fold */}
+      {/* RIGHT STAGE: Pictorial Living Day - Minimal Text, Maximum Clarity */}
       <div className="living-day">
         <div className="daily-strip">
           <button
@@ -375,15 +429,15 @@ export const SeniorHome: React.FC<Props> = ({
             onClick={onDailyCheckIn}
             data-testid="daily-checkin-btn"
           >
-            <div>
+            <CheckInSunArt done={checkedInToday} />
+            <div style={{ flex: 1 }}>
               <p className="checkin-title">{checkedInToday ? c.checkinDone : c.checkinTitle}</p>
               <p className="checkin-sub">
                 {checkedInToday && senior.lastCheckInAt
-                  ? `Saved ${senior.lastCheckInAt} - Beat ${senior.beatCode}`
-                  : c.checkinSub}
+                  ? `${senior.lastCheckInAt} · Beat ${senior.beatCode}`
+                  : `Beat ${senior.beatCode} · 1-Tap Safe`}
               </p>
             </div>
-            <CheckCircle2 size={32} strokeWidth={2.4} style={{ flexShrink: 0 }} />
           </button>
 
           <button
@@ -392,19 +446,19 @@ export const SeniorHome: React.FC<Props> = ({
             onClick={() => (nextMed ? onToggleReminder(nextMed.id) : onNavigate('care'))}
             data-testid="home-next-med-btn"
           >
-            <div>
+            <MedicineVisualArt />
+            <div style={{ flex: 1 }}>
               <div className="next-med-k">
-                {nextMed ? `${c.nextMedLabel} - ${nextMed.time}` : c.nextMedLabel}
+                {nextMed ? `${c.nextMedLabel} · ${nextMed.time}` : c.nextMedLabel}
               </div>
               <div className="next-med-v">
                 {nextMed ? c.reminders[nextMed.titleKey] : c.allMedsDone}
               </div>
             </div>
-            <Pill size={24} style={{ flexShrink: 0, color: 'var(--teal)' }} />
           </button>
         </div>
 
-        {/* Sculpted Four Calm Doors */}
+        {/* Sculpted Four Pictorial Doors (Big Custom Art + 2-3 Visual Pills, Minimal Prose) */}
         <nav className="doors-grid" aria-label="Main Services">
           <button
             type="button"
@@ -413,14 +467,15 @@ export const SeniorHome: React.FC<Props> = ({
             data-testid="door-sos"
           >
             <div className="door-top">
-              <div className="door-icon">
-                <ShieldAlert size={25} />
-              </div>
+              <SosBeaconArt />
               <span className="door-meta">{c.doorMeta.sos}</span>
             </div>
             <div>
               <h3 className="door-title">{c.doors.sos.title}</h3>
-              <p className="door-sub">{c.doors.sos.sub}</p>
+              <div className="door-visual-chips">
+                <span className="mini-pill"><ShieldAlert size={13} /> 5s Safe SOS</span>
+                <span className="mini-pill"><Lock size={13} /> Private Shield</span>
+              </div>
             </div>
           </button>
 
@@ -431,14 +486,15 @@ export const SeniorHome: React.FC<Props> = ({
             data-testid="door-services"
           >
             <div className="door-top">
-              <div className="door-icon">
-                <HeartHandshake size={25} />
-              </div>
+              <ServicesPassbookArt />
               <span className="door-meta">{c.doorMeta.services}</span>
             </div>
             <div>
               <h3 className="door-title">{c.doors.services.title}</h3>
-              <p className="door-sub">{c.doors.services.sub}</p>
+              <div className="door-visual-chips">
+                <span className="mini-pill"><BadgeCheck size={13} /> KTC Bus ID</span>
+                <span className="mini-pill"><Stethoscope size={13} /> Home Doctor</span>
+              </div>
             </div>
           </button>
 
@@ -449,14 +505,15 @@ export const SeniorHome: React.FC<Props> = ({
             data-testid="door-grievance"
           >
             <div className="door-top">
-              <div className="door-icon">
-                <FileText size={25} />
-              </div>
+              <VoiceComplaintArt />
               <span className="door-meta">{c.doorMeta.grievance}</span>
             </div>
             <div>
               <h3 className="door-title">{c.doors.grievance.title}</h3>
-              <p className="door-sub">{c.doors.grievance.sub}</p>
+              <div className="door-visual-chips">
+                <span className="mini-pill"><Mic size={13} /> Speak Issue</span>
+                <span className="mini-pill"><CheckCircle2 size={13} /> Track 14567</span>
+              </div>
             </div>
           </button>
 
@@ -467,37 +524,50 @@ export const SeniorHome: React.FC<Props> = ({
             data-testid="door-care"
           >
             <div className="door-top">
-              <div className="door-icon">
-                <Pill size={25} />
-              </div>
+              <CarePrivacyArt />
               <span className="door-meta">
                 {pendingMeds} {c.doorMeta.careLeft} · GPS {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
               </span>
             </div>
             <div>
               <h3 className="door-title">{c.doors.care.title}</h3>
-              <p className="door-sub">{c.doors.care.sub}</p>
+              <div className="door-visual-chips">
+                <span className="mini-pill"><Shield size={13} /> Police/Family Split</span>
+                <span className="mini-pill"><HeartHandshake size={13} /> Helper</span>
+              </div>
             </div>
           </button>
         </nav>
 
-        {/* Always-Ready 1-Tap Goa Helplines Strip */}
+        {/* Always-Ready Pictorial 1-Tap Goa Helplines Strip */}
         <div className="quick-helplines" aria-label="Direct Emergency Helplines">
           <a href="tel:112" className="qh-item">
-            <span className="qh-num">112</span>
-            <span className="qh-lbl">Goa Police</span>
+            <span className="qh-ico qh-ico-red"><Shield size={17} /></span>
+            <div>
+              <div className="qh-num">112</div>
+              <div className="qh-lbl">Goa Police</div>
+            </div>
           </a>
           <a href="tel:108" className="qh-item">
-            <span className="qh-num">108</span>
-            <span className="qh-lbl">Ambulance</span>
+            <span className="qh-ico qh-ico-teal"><Ambulance size={17} /></span>
+            <div>
+              <div className="qh-num">108</div>
+              <div className="qh-lbl">Ambulance</div>
+            </div>
           </a>
           <a href="tel:14567" className="qh-item">
-            <span className="qh-num">14567</span>
-            <span className="qh-lbl">Elderline</span>
+            <span className="qh-ico qh-ico-amber"><PhoneCall size={17} /></span>
+            <div>
+              <div className="qh-num">14567</div>
+              <div className="qh-lbl">Elderline</div>
+            </div>
           </a>
           <a href="tel:1930" className="qh-item">
-            <span className="qh-num">1930</span>
-            <span className="qh-lbl">Cyber Scam</span>
+            <span className="qh-ico qh-ico-purple"><ShieldBan size={17} /></span>
+            <div>
+              <div className="qh-num">1930</div>
+              <div className="qh-lbl">Cyber Scam</div>
+            </div>
           </a>
         </div>
       </div>

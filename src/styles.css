@@ -329,11 +329,54 @@ select:focus-visible {
   background: linear-gradient(165deg, #ffffff 0%, #fff9f2 65%, #fff3e6 100%);
   border: 1px solid #eadcc9;
   border-radius: 28px;
-  padding: 24px 22px 20px;
+  padding: 0;
   text-align: center;
   box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
+}
+
+.sunrise-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 112px;
+  pointer-events: none;
+}
+
+.sanctuary-content {
+  position: relative;
+  z-index: 2;
+  padding: 18px 22px 20px;
+}
+
+.visual-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--body);
+}
+
+.v-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.v-step-green {
+  color: var(--green);
+}
+
+.v-arrow {
+  color: var(--muted);
 }
 
 .hero-meta-row {
@@ -824,19 +867,69 @@ select:focus-visible {
   box-shadow: var(--shadow-xs);
 }
 
+.chip-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.chip-ico-amber { background: #ffedd5; color: #b84a0a; }
+.chip-ico-red { background: #fee2e2; color: #be1e1e; }
+.chip-ico-navy { background: #e2e8f0; color: #111f38; }
+.chip-ico-teal { background: #cffafe; color: #0e6b78; }
+.chip-ico-green { background: #dcfce7; color: #146c3a; }
+.chip-ico-purple { background: #ede9fe; color: #5b21b6; }
+
+.door-visual-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(17, 31, 56, 0.1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--body);
+}
+
 .qh-item {
-  min-height: 56px;
+  min-height: 58px;
   padding: 8px 10px;
   border-radius: 14px;
   background: var(--surface-soft);
   text-decoration: none;
   color: var(--ink);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  gap: 9px;
+  text-align: left;
 }
+
+.qh-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.qh-ico-red { background: #fee2e2; color: #be1e1e; }
+.qh-ico-teal { background: #cffafe; color: #0e6b78; }
+.qh-ico-amber { background: #ffedd5; color: #b84a0a; }
+.qh-ico-purple { background: #ede9fe; color: #5b21b6; }
 
 .qh-item:hover {
   background: var(--accent-soft);

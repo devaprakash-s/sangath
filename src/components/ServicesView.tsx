@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { COPY } from '../data/i18n';
 import { GOA_HEALTH_CENTRES, GOA_SCHEMES_CATALOG } from '../data/seed';
+import { DigitalIdQrArt, SeniorPortraitAvatar } from './SeniorVisuals';
 import type { LangCode, SeniorProfile, ServiceRequest } from '../types';
 
 interface Props {
@@ -49,20 +50,24 @@ export const ServicesView: React.FC<Props> = ({
         <ArrowLeft size={22} /> {c.backHome}
       </button>
 
-      {/* Digital Senior Citizen Identity Card (Requirement 10) */}
+      {/* Digital Senior Citizen Identity Card with Portrait & QR Badge (Requirement 10) */}
       <section className="id-card" aria-label="Digital Senior Citizen Identity Card" data-testid="digital-id-card">
         <div className="id-card-top">
-          <div>
-            <span style={{ fontSize: '0.75rem', letterSpacing: '0.08em', color: '#fde68a', fontWeight: 700 }}>
-              GOVERNMENT OF GOA - DIGITAL SENIOR CITIZEN ID
-            </span>
-            <h2 style={{ margin: '4px 0 0', fontSize: '1.3rem', fontWeight: 800 }}>
-              {senior.name} ({senior.age} yrs)
-            </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <SeniorPortraitAvatar size={58} />
+            <div>
+              <span style={{ fontSize: '0.75rem', letterSpacing: '0.08em', color: '#fde68a', fontWeight: 700 }}>
+                GOVERNMENT OF GOA - DIGITAL SENIOR CITIZEN ID
+              </span>
+              <h2 style={{ margin: '4px 0 4px', fontSize: '1.28rem', fontWeight: 800 }}>
+                {senior.name} ({senior.age} yrs)
+              </h2>
+              <span className="badge badge-green">
+                <BadgeCheck size={14} /> KTC 50% Bus Pass
+              </span>
+            </div>
           </div>
-          <span className="badge badge-green">
-            <BadgeCheck size={15} /> KTC 50% Bus Pass
-          </span>
+          <DigitalIdQrArt size={58} />
         </div>
 
         <div className="id-grid">
