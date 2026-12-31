@@ -1,19 +1,24 @@
 import React, { useState } from 'react';
 import {
+  BadgeCheck,
   CheckCircle2,
+  Cpu,
   FileText,
   HeartHandshake,
   Lock,
   Mic,
   MicOff,
+  PhoneCall,
   Pill,
   Send,
   ShieldAlert,
+  ShieldBan,
   Square,
   Sun,
   Volume2
 } from 'lucide-react';
 import { COPY } from '../data/i18n';
+import { BHASHINI_LANG_CODES } from '../lib/bhashini';
 import type {
   ConsentSettings,
   IntentResult,
@@ -159,10 +164,16 @@ export const SeniorHome: React.FC<Props> = ({
         </h2>
         <p className="mic-sub">{c.micSub}</p>
 
-        {/* Warm Conversational Companion Reply Card */}
+        {/* Warm Conversational Companion + Instant Live Voice Action Cards */}
         {(voiceReply || pendingIntent) && (
           <div
-            className={`voice-reply-card ${pendingIntent?.confidential ? 'confidential' : ''}`}
+            className={`voice-reply-card ${
+              lastIntent?.inlineCard === 'scam_guard'
+                ? 'scam-alert'
+                : pendingIntent?.confidential
+                  ? 'confidential'
+                  : ''
+            }`}
             role="status"
             aria-live="polite"
             data-testid="voice-reply-card"
@@ -170,16 +181,94 @@ export const SeniorHome: React.FC<Props> = ({
             {lastTranscript && (
               <div className="bubble-user">You: &quot;{lastTranscript}&quot;</div>
             )}
-            {pendingIntent?.confidential && (
+
+            {lastIntent?.inlineCard === 'scam_guard' && (
+              <div className="inline-scam-banner" data-testid="inline-scam-guard">
+                <ShieldBan size={24} style={{ flexShrink: 0 }} />
+                <div>
+                  <strong>STOP - LIKELY PHONE SCAM DETECTED</strong>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                    Never share OTP, PIN, or money. Goa Police &amp; banks NEVER do &quot;digital arrest&quot;.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {pendingIntent?.confidential && lastIntent?.inlineCard !== 'scam_guard' && (
               <div style={{ marginBottom: 8 }}>
                 <span className="badge badge-purple">
                   <Lock size={14} /> {c.confidentialBadge}
                 </span>
               </div>
             )}
+
             <p className="bubble-sangath">{voiceReply}</p>
 
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: pendingIntent?.requiresConfirmation ? 12 : 4 }}>
+            {/* Instant Live Voice Card: Digital Senior ID & KTC Bus Pass */}
+            {lastIntent?.inlineCard === 'digital_id' && (
+              <div className="id-card" style={{ marginBottom: 12, padding: 16 }} data-testid="inline-digital-id">
+                <div className="id-card-top" style={{ paddingBottom: 8, marginBottom: 10 }}>
+                  <div>
+                    <span style={{ fontSize: '0.7rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
+                      GOA DIGITAL SENIOR ID &amp; KTC BUS PASS
+                    </span>
+                    <div style={{ fontSize: '1.12rem', fontWeight: 800, marginTop: 2 }}>
+                      {senior.name} ({senior.age} yrs) - {senior.id}
+                    </div>
+                  </div>
+                  <span className="badge badge-green">
+                    <BadgeCheck size={14} /> 50% KTC Pass
+                  </span>
+                </div>
+                <div className="id-grid">
+                  <div>
+                    <span className="id-k">DSSS Pension</span>
+                    <span className="id-v">{senior.dsssStatus}</span>
+                  </div>
+                  <div>
+                    <span className="id-k">Blood &amp; Helplines</span>
+                    <span className="id-v">{senior.bloodGroup} | 112 · 108 · 14567</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Instant Live Voice Card: DSSS Pension Live Status */}
+            {lastIntent?.inlineCard === 'pension_status' && (
+              <div className="inline-info-card" data-testid="inline-pension-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <strong>Dayanand Social Security Scheme (DSSS)</strong>
+                  <span className="badge badge-green">Active · Rs 2,000/mo</span>
+                </div>
+                <div style={{ fontSize: '0.86rem', color: 'var(--body)', marginTop: 6 }}>
+                  Last Credited: <strong>{senior.lastPensionDate}</strong> | ID: <strong>{senior.dsssId}</strong> | Life Cert: <strong>{senior.lifeCertDueDate}</strong>
+                </div>
+              </div>
+            )}
+
+            {/* Instant Live Voice Card: Giant 1-Tap Direct Call */}
+            {lastIntent?.inlineCard === 'direct_call' && lastIntent.callTarget && (
+              <a
+                href={`tel:${lastIntent.callTarget.phone}`}
+                className="btn btn-green btn-full"
+                style={{ minHeight: 68, fontSize: '1.08rem', marginBottom: 12 }}
+                data-testid="inline-call-card"
+              >
+                <PhoneCall size={24} />
+                Call {lastIntent.callTarget.name} ({lastIntent.callTarget.relation}) - {lastIntent.callTarget.phone}
+              </a>
+            )}
+
+            {/* Direct 1930 Cyber Helpline Button inside Scam Guard */}
+            {lastIntent?.inlineCard === 'scam_guard' && (
+              <div style={{ marginBottom: 10 }}>
+                <a href="tel:1930" className="btn btn-red btn-full" style={{ minHeight: 54 }}>
+                  <PhoneCall size={20} /> Call National Cyber Crime Helpline 1930
+                </a>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: pendingIntent?.requiresConfirmation ? 12 : 4 }}>
               <button
                 type="button"
                 className="pill-btn"
@@ -189,17 +278,26 @@ export const SeniorHome: React.FC<Props> = ({
                 {isSpeaking ? <Square size={16} /> : <Volume2 size={16} />}
                 {isSpeaking ? 'Stop Voice' : c.listenPage}
               </button>
+              <span className="bhashini-micro-tag">
+                <Cpu size={13} /> BHASHINI {BHASHINI_LANG_CODES[lang].english} [{BHASHINI_LANG_CODES[lang].bhashini}]
+              </span>
             </div>
 
             {pendingIntent?.requiresConfirmation && (
               <div className="confirm-row">
                 <button
                   type="button"
-                  className={pendingIntent.intent === 'sos' ? 'btn btn-red' : 'btn btn-green'}
+                  className={
+                    pendingIntent.intent === 'sos' || pendingIntent.intent === 'scam_guard'
+                      ? 'btn btn-red'
+                      : 'btn btn-green'
+                  }
                   onClick={onConfirmIntent}
                   data-testid="voice-confirm-yes"
                 >
-                  {c.confirmYes}
+                  {pendingIntent.intent === 'scam_guard'
+                    ? 'Alert 1930 & Beat Officer'
+                    : c.confirmYes}
                 </button>
                 <button
                   type="button"

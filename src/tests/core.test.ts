@@ -95,6 +95,27 @@ describe('Multilingual Voice Intent Engine (Konkani, Marathi, Hindi, English)', 
     expect(ty.requiresConfirmation).toBe(false);
     expect(ty.voiceClipId).toBe('en_thanks');
   });
+
+  it('triggers Voice Scam Guard, Instant Bus Pass ID Card, and 1-Tap Direct Call cards', () => {
+    const scam = classifyVoiceIntent('Someone called asking for my bank OTP and digital arrest', 'en');
+    expect(scam.intent).toBe('scam_guard');
+    expect(scam.inlineCard).toBe('scam_guard');
+    expect(scam.confidential).toBe(true);
+    expect(scam.voiceClipId).toBe('en_scam_guard');
+
+    const kokScam = classifyVoiceIntent('कोणे तरी बँक फोन करून ओटीपी मागलो', 'kok');
+    expect(kokScam.intent).toBe('scam_guard');
+    expect(kokScam.voiceClipId).toBe('kok_scam_guard');
+
+    const idRes = classifyVoiceIntent('Show my Senior Citizen ID card and KTC bus pass', 'en');
+    expect(idRes.intent).toBe('id_card');
+    expect(idRes.inlineCard).toBe('digital_id');
+
+    const callRes = classifyVoiceIntent('Call my son Rohan right now', 'en');
+    expect(callRes.intent).toBe('direct_call');
+    expect(callRes.inlineCard).toBe('direct_call');
+    expect(callRes.callTarget?.phone).toContain('98221');
+  });
 });
 
 describe('DPDP Privacy, Granular Consent & Abuse Confidentiality Safeguards', () => {

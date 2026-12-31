@@ -9,11 +9,54 @@ interface IntentRule {
   category?: IntentResult['category'];
   confidential?: boolean;
   targetScreen?: IntentResult['targetScreen'];
-  clipKey?: 'greeting' | 'checkin' | 'pension' | 'doctor' | 'confidential' | 'sos';
+  clipKey?: 'greeting' | 'checkin' | 'pension' | 'doctor' | 'confidential' | 'sos' | 'scam_guard';
+  inlineCard?: IntentResult['inlineCard'];
   responses: Record<LangCode, string>;
 }
 
 const RULES: IntentRule[] = [
+  {
+    intent: 'scam_guard',
+    patterns: [
+      /\b(otp|digital arrest|kyc block|account blocked|bank call|scam call|fake police|transfer money|lottery|pin number|cvv|phishing|cyber fraud|scammer)\b/i,
+      /(ओटीपी|डिजिटल अरेस्ट|केवाईसी|खाता बंद|बैंक से फोन|साइबर|धोखाधड़ी का फोन|पैसे मांग)/,
+      /(ओटीपी|डिजिटल अरेस्ट|केवायसी|खाते बंद|बँकेतून फोन|सायबर फसवणूक)/,
+      /(ओटीपी|बँक फोन|खातें बंद|फटोवणी फोन|सायबर)/
+    ],
+    normalizedPrefix: 'Senior Cyber-Scam Guard Alert (OTP / Digital Arrest / KYC Fraud): ',
+    requiresConfirmation: true,
+    department: 'Goa Cyber Crime 1930 & Police Beat Officer',
+    category: 'Abuse / Abandonment / Fraud',
+    confidential: true,
+    targetScreen: 'home',
+    clipKey: 'scam_guard',
+    inlineCard: 'scam_guard',
+    responses: {
+      en: 'Stop right there, Lakshmi ji! This sounds like a phone scam. Banks, police, and government NEVER ask for OTP, KYC links, or "digital arrest" on phone. Please hang up safely and tap once below to alert Cyber Crime 1930 and your Beat Officer.',
+      hi: 'रुकिए, लक्ष्मी जी! यह फोन धोखाधड़ी है। बैंक, पुलिस या सरकार कभी भी फोन पर OTP या डिजिटल अरेस्ट नहीं माँगते। कृपया फोन काट दें और नीचे 1930 व बीट ऑफिसर को सूचित करें।',
+      mr: 'थांबा, लक्ष्मी ताई! ही फोन फसवणूक आहे. बँक, पोलीस किंवा सरकार कधीही फोनवर OTP किंवा डिजिटल अरेस्ट मागत नाहीत. फोन ठेवा आणि 1930 व बीट ऑफिसरला कळवा.',
+      kok: 'थांबात, लक्ष्मी बाय! हो फोन फटोवणी आसा. बँक, पोलीस वा सरकार केन्नाच फोनार OTP मागनात. फोन बंद करात आनी 1930 आनी बीट ऑफिसरांक कळयात.'
+    }
+  },
+  {
+    intent: 'direct_call',
+    patterns: [
+      /\b(call my son|call son|call family|call rohan|call beat officer|call officer|call elderline|call ambulance|call 108|call 112|phone my son)\b/i,
+      /(बेटे को फोन|रोहन को फोन|ऑफिसर को फोन|एम्बुलेंस बुलाओ|बेटे से बात)/,
+      /(मुलाला फोन|रोहनला फोन|ऑफिसरला फोन|अ‍ॅम्ब्युलन्सला फोन)/,
+      /(पुताक फोन|रोहनाक फोन|ऑफिसराक फोन)/
+    ],
+    normalizedPrefix: 'Voice-activated 1-tap direct phone call request: ',
+    requiresConfirmation: false,
+    targetScreen: 'home',
+    inlineCard: 'direct_call',
+    responses: {
+      en: 'I have brought up your giant 1-tap call card right here on screen. Tap once to connect immediately.',
+      hi: 'मैंने बड़ा 1-टैप कॉल बटन यहीं स्क्रीन पर खोल दिया है। तुरंत बात करने के लिए एक बार दबाएँ।',
+      mr: 'मी मोठे 1-टॅप कॉल बटण इथेच स्क्रीनवर आणले आहे. लगेच बोलण्यासाठी एकदा दाबा.',
+      kok: 'हांवें व्हडलें 1-टॅप कॉल बटण हांगाच स्क्रीनार हाडलां. आतांच उलोवपाक एक फावट दाबचें.'
+    }
+  },
   {
     intent: 'confidential_protection',
     patterns: [
@@ -79,8 +122,8 @@ const RULES: IntentRule[] = [
   {
     intent: 'pension',
     patterns: [
-      /\b(pension|dsss|dayanand|scheme|welfare|life certificate|jeevan pramaan|money not received|bank credit|entitlement|concession|bus pass)\b/i,
-      /(पेंशन|दयानंद|योजना|जीवन प्रमाण|खाते में पैसे|लाभ|बस पास|वरिष्ठ नागरिक)/,
+      /\b(pension|dsss|dayanand|scheme|welfare|life certificate|jeevan pramaan|money not received|bank credit|entitlement|concession)\b/i,
+      /(पेंशन|दयानंद|योजना|जीवन प्रमाण|खाते में पैसे|लाभ|वरिष्ठ नागरिक)/,
       /(पेन्शन|दयानंद|योजना|हयातीचा दाखला|पैसे आले नाही|सवलत)/,
       /(पेन्शन|दयानंद|येवजण|जिवित दाखलो|पयशे येवक ना|सवलत)/
     ],
@@ -88,8 +131,9 @@ const RULES: IntentRule[] = [
     requiresConfirmation: false,
     department: 'Directorate of Social Welfare (DSSS)',
     category: 'Pension & DSSS',
-    targetScreen: 'services',
+    targetScreen: 'home',
     clipKey: 'pension',
+    inlineCard: 'pension_status',
     responses: {
       en: 'Opening your Dayanand Social Security Scheme (DSSS) pension and entitlements. Your Rs 2,000 monthly pension is active and your 50% KTC bus pass is ready.',
       hi: 'आपकी दयानंद सामाजिक सुरक्षा योजना (DSSS) पेंशन और योजनाओं की जानकारी खोल रहा हूँ। आपकी ₹2,000 मासिक पेंशन सक्रिय है।',
@@ -161,14 +205,15 @@ const RULES: IntentRule[] = [
   {
     intent: 'id_card',
     patterns: [
-      /\b(id card|identity|senior card|my card|ktc|transport|pass)\b/i,
-      /(पहचान पत्र|आईडी कार्ड|सीनियर कार्ड|मेरा कार्ड)/,
-      /(ओळखपत्र|आयडी कार्ड|ज्येष्ठ नागरिक कार्ड)/,
-      /(वळेखपत्र|आयडी कार्ड|ज्येष्ठ नागरीक कार्ड)/
+      /\b(id card|identity|senior card|my card|ktc|transport|bus pass|pass)\b/i,
+      /(पहचान पत्र|आईडी कार्ड|सीनियर कार्ड|मेरा कार्ड|बस पास)/,
+      /(ओळखपत्र|आयडी कार्ड|ज्येष्ठ नागरिक कार्ड|बस पास)/,
+      /(वळेखपत्र|आयडी कार्ड|ज्येष्ठ नागरीक कार्ड|बस पास)/
     ],
     normalizedPrefix: 'Digital Senior Citizen ID Card view request: ',
     requiresConfirmation: false,
-    targetScreen: 'services',
+    targetScreen: 'home',
+    inlineCard: 'digital_id',
     responses: {
       en: 'Here is your Digital Senior ID. Your Rs 2,000 DSSS pension is active, and your 50% KTC bus pass is ready.',
       hi: 'आपका डिजिटल वरिष्ठ नागरिक पहचान पत्र खोल रहा हूँ। आपकी ₹2,000 DSSS पेंशन और 50% KTC बस छूट सक्रिय है।',
@@ -359,21 +404,36 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
       const clipId =
         rule.clipKey
           ? `${lang}_${rule.clipKey}`
-          : rule.intent === 'volunteer'
-            ? 'en_volunteer'
-            : rule.intent === 'wellbeing_comfort'
-              ? 'en_care_comfort'
-              : rule.intent === 'id_card'
-                ? 'en_id_card'
-                : rule.intent === 'gratitude'
-                  ? 'en_thanks'
-                  : rule.intent === 'grievance'
-                    ? 'en_grievance_draft'
-                    : `${lang}_greeting`;
+          : rule.intent === 'direct_call'
+            ? 'en_call_helper'
+            : rule.intent === 'volunteer'
+              ? 'en_volunteer'
+              : rule.intent === 'wellbeing_comfort'
+                ? 'en_care_comfort'
+                : rule.intent === 'id_card'
+                  ? 'en_id_card'
+                  : rule.intent === 'gratitude'
+                    ? 'en_thanks'
+                    : rule.intent === 'grievance'
+                      ? 'en_grievance_draft'
+                      : `${lang}_greeting`;
+
+      let callTarget: IntentResult['callTarget'];
+      if (rule.intent === 'direct_call') {
+        if (/108|ambulance|एम्बुलेंस|अ‍ॅम्ब्युलन्स/i.test(cleaned)) {
+          callTarget = { name: '108 Emergency Ambulance', relation: 'Goa DHS Emergency', phone: '108' };
+        } else if (/112|police|officer|ऑफिसर/i.test(cleaned)) {
+          callTarget = { name: 'PSI Sandeep Dessai', relation: 'Panaji Beat Officer', phone: '+91 832 242 8482' };
+        } else if (/14567|elderline/i.test(cleaned)) {
+          callTarget = { name: 'Elderline 14567', relation: 'National Senior Helpline', phone: '14567' };
+        } else {
+          callTarget = { name: 'Rohan Naik', relation: 'Son (Family Contact)', phone: '+91 98221 00419' };
+        }
+      }
 
       return {
         intent: rule.intent,
-        confidence: 0.94,
+        confidence: 0.96,
         normalizedEnglish: `${rule.normalizedPrefix}${cleaned}`,
         spokenResponse: rule.responses[lang],
         voiceClipId: clipId,
@@ -381,7 +441,9 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
         department: rule.department,
         category: rule.category,
         confidential: rule.confidential,
-        targetScreen: rule.targetScreen
+        targetScreen: rule.targetScreen,
+        inlineCard: rule.inlineCard,
+        callTarget
       };
     }
   }

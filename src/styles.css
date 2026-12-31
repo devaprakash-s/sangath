@@ -469,6 +469,42 @@ select:focus-visible {
   border-color: var(--purple);
 }
 
+.voice-reply-card.scam-alert {
+  background: #fff4f4;
+  border: 2.5px solid var(--red);
+}
+
+.inline-scam-banner {
+  background: var(--red);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.inline-info-card {
+  background: var(--green-soft);
+  border: 1.5px solid var(--green-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.bhashini-micro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 .bubble-user {
   display: inline-block;
   background: var(--surface-soft);
@@ -556,23 +592,23 @@ select:focus-visible {
 
 .sample-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .sample-chip {
-  min-height: 50px;
-  padding: 9px 12px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 13px;
   border: 1.5px solid var(--border);
   background: var(--surface-soft);
   color: var(--ink);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-align: left;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .sample-chip:hover {
@@ -991,12 +1027,15 @@ select:focus-visible {
 
 @media (max-width: 760px) {
   .doors-grid,
-  .sample-grid,
   .daily-strip,
   .two-col,
   .kpi-grid,
   .confirm-row {
     grid-template-columns: 1fr;
+  }
+
+  .sample-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .lang-strip {

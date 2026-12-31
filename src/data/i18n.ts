@@ -56,9 +56,11 @@ export const COPY: Record<LangCode, CopySet> = {
     tryVoiceLabel: 'Or tap a spoken phrase to try:',
     samplePrompts: [
       { label: 'Pension Delayed', text: 'My DSSS pension has not come for two months' },
+      { label: 'Scam / OTP Check', text: 'Someone called asking for my bank OTP and threatened digital arrest' },
+      { label: 'Show Bus Pass & ID', text: 'Show my Senior Citizen ID card and KTC bus pass' },
       { label: 'Need Doctor', text: 'I need a doctor home visit for my blood pressure' },
-      { label: 'Confidential Safety', text: 'My relative is forcing me to sign property papers' },
-      { label: 'I am Fine', text: 'I am fine today, check in' }
+      { label: 'Call My Son', text: 'Call my son Rohan right now' },
+      { label: 'Private Safety', text: 'My relative is forcing me to sign property papers' }
     ],
     checkinTitle: 'I am fine today',
     checkinSub: 'Tap once so your beat officer and family know you are safe',
@@ -104,9 +106,11 @@ export const COPY: Record<LangCode, CopySet> = {
     tryVoiceLabel: 'या बोलने का उदाहरण चुनें:',
     samplePrompts: [
       { label: 'पेंशन रुकी है', text: 'मेरी DSSS पेंशन दो महीने से नहीं आई है' },
+      { label: 'OTP / फ्रॉड जांच', text: 'किसी ने बैंक से फोन करके OTP और डिजिटल अरेस्ट की धमकी दी' },
+      { label: 'सीनियर कार्ड', text: 'मेरा डिजिटल वरिष्ठ नागरिक पहचान पत्र और बस पास दिखाओ' },
       { label: 'डॉक्टर बुलाएँ', text: 'मुझे घर पर डॉक्टर की जांच और दवाई चाहिए' },
-      { label: 'गोपनीय सुरक्षा', text: 'रिश्तेदार मुझसे प्रॉपर्टी पर जबरदस्ती दस्तखत करवा रहे हैं' },
-      { label: 'मैं ठीक हूँ', text: 'मैं आज बिल्कुल ठीक हूँ, चेक इन करें' }
+      { label: 'बेटे को फोन', text: 'मेरे बेटे रोहन को फोन लगाओ' },
+      { label: 'गोपनीय सुरक्षा', text: 'रिश्तेदार मुझसे प्रॉपर्टी पर जबरदस्ती दस्तखत करवा रहे हैं' }
     ],
     checkinTitle: 'आज मैं ठीक हूँ',
     checkinSub: 'एक बार दबाएँ ताकि सबको पता चले कि आप सुरक्षित हैं',
@@ -152,9 +156,11 @@ export const COPY: Record<LangCode, CopySet> = {
     tryVoiceLabel: 'किंवा बोलण्याचा नमुना निवडा:',
     samplePrompts: [
       { label: 'पेन्शन अडकली', text: 'माझी DSSS पेन्शन दोन महिन्यांपासून आली नाही' },
+      { label: 'OTP / फसवणूक', text: 'कोणीतरी बँकेतून फोन करून OTP आणि डिजिटल अरेस्टची धमकी दिली' },
+      { label: 'ओळखपत्र / बस पास', text: 'माझे डिजिटल ज्येष्ठ नागरिक ओळखपत्र आणि बस पास दाखवा' },
       { label: 'घरी डॉक्टर', text: 'मला घरी डॉक्टर भेट आणि औषध हवे आहे' },
-      { label: 'गोपनीय तक्रार', text: 'मालमत्तेसाठी माझ्यावर जबरदस्ती व छळ केला जात आहे' },
-      { label: 'मी बरा आहे', text: 'मी आज बरा आहे, चेक इन नोंदवा' }
+      { label: 'मुलाला फोन', text: 'माझ्या मुलाला रोहनला फोन लावा' },
+      { label: 'गोपनीय सुरक्षा', text: 'मालमत्तेसाठी माझ्यावर जबरदस्ती व छळ केला जात आहे' }
     ],
     checkinTitle: 'आज मी बरा / बरी आहे',
     checkinSub: 'तुम्ही सुरक्षित आहात हे कळवण्यासाठी एकदा दाबा',
@@ -200,9 +206,11 @@ export const COPY: Record<LangCode, CopySet> = {
     tryVoiceLabel: 'वा उलवपाचो नमुनो वेंचात:',
     samplePrompts: [
       { label: 'पेन्शन येवक ना', text: 'म्हजी DSSS पेन्शन दोन म्हयन्यां पासून येवक ना' },
+      { label: 'OTP / फटोवणी', text: 'कोणे तरी बँक फोन करून म्हजेकडे ओटीपी मागलो' },
+      { label: 'वळेखपत्र / बस पास', text: 'म्हजें ज्येष्ठ नागरीक वळेखपत्र आनी बस पास दाखय' },
       { label: 'घरांत दॉतोर', text: 'म्हाका घरांत दॉतोर भेट आनी वखद जाय' },
-      { label: 'गुप्त सुरक्षा', text: 'संपत्ति खातीर म्हाका त्रास आनी धमकी दितात' },
-      { label: 'हांव बरो आसां', text: 'आयज हांव बरो आसां, देव बरें करूं' }
+      { label: 'पुताक फोन', text: 'म्हज्या पुताक रोहनाक फोन लाय' },
+      { label: 'गुप्त सुरक्षा', text: 'संपत्ति खातीर म्हाका त्रास आनी धमकी दितात' }
     ],
     checkinTitle: 'आयज हांव बरो / बरी आसां',
     checkinSub: 'तुमी सुरक्षीत आसात हें कळोवपाक एक फावट दाबचें',

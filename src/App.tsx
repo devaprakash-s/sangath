@@ -371,8 +371,13 @@ export function App() {
     if (!pendingIntent) return;
     if (pendingIntent.intent === 'sos') {
       handleTriggerSos('Voice Command');
-    } else if (pendingIntent.intent === 'confidential_protection') {
-      handleCreateGrievance('Abuse / Abandonment / Fraud', lastTranscript, true);
+    } else if (
+      pendingIntent.intent === 'confidential_protection' ||
+      pendingIntent.intent === 'scam_guard'
+    ) {
+      const prefix =
+        pendingIntent.intent === 'scam_guard' ? '[Cyber Scam 1930 Alert] ' : '';
+      handleCreateGrievance('Abuse / Abandonment / Fraud', `${prefix}${lastTranscript}`, true);
       setScreen('grievance');
     } else if (pendingIntent.intent === 'grievance') {
       handleCreateGrievance(

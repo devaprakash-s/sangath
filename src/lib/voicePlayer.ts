@@ -33,7 +33,12 @@ export type VoiceClipId =
   | 'hi_pension'
   | 'hi_doctor'
   | 'hi_confidential'
-  | 'hi_sos';
+  | 'hi_sos'
+  | 'en_scam_guard'
+  | 'kok_scam_guard'
+  | 'mr_scam_guard'
+  | 'hi_scam_guard'
+  | 'en_call_helper';
 
 let activeAudio: HTMLAudioElement | null = null;
 let speakingListener: ((speaking: boolean) => void) | null = null;

@@ -8,6 +8,8 @@ export type IntentKind =
   | 'greeting'
   | 'wellbeing_comfort'
   | 'gratitude'
+  | 'scam_guard'
+  | 'direct_call'
   | 'sos'
   | 'confidential_protection'
   | 'checkin'
@@ -176,5 +178,7 @@ export interface IntentResult {
   category?: GrievanceTicket['category'];
   confidential?: boolean;
   targetScreen?: SeniorScreen;
+  inlineCard?: 'scam_guard' | 'digital_id' | 'pension_status' | 'direct_call';
+  callTarget?: { name: string; relation: string; phone: string };
   quickSuggestions?: { label: string; utterance: string }[];
 }
