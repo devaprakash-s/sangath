@@ -31,24 +31,24 @@ function quickPillsForLang(lang: LangCode): { label: string; utterance: string }
     return [
       { label: 'हांव बरो आसां', utterance: 'आयज हांव बरो आसां' },
       { label: 'वळेखपत्र / बस पास', utterance: 'म्हजें ज्येष्ठ नागरीक वळेखपत्र आनी बस पास दाखय' },
-      { label: 'पेन्शन तपासात', utterance: 'म्हजी DSSS पेन्शन दोन म्हयन्यां पासून येवक ना' },
-      { label: 'OTP / फटोवणी', utterance: 'कोणे तरी बँक फोन करून म्हजेकडे ओटीपी मागलो' }
+      { label: 'पेन्शन तपासात', utterance: 'म्हजी दयानंद पेन्शन दोन म्हयन्यां पासून येवक ना' },
+      { label: 'ओटीपी / फटोवणी', utterance: 'कोणे तरी बँक फोन करून म्हजेकडे ओटीपी मागलो' }
     ];
   }
   if (lang === 'mr') {
     return [
       { label: 'मी बरा आहे', utterance: 'मी आज बरा आहे' },
       { label: 'ओळखपत्र / बस पास', utterance: 'माझे डिजिटल ज्येष्ठ नागरिक ओळखपत्र आणि बस पास दाखवा' },
-      { label: 'पेन्शन तक्रार', utterance: 'माझी DSSS पेन्शन दोन महिन्यांपासून आली नाही' },
-      { label: 'OTP / फसवणूक', utterance: 'कोणीतरी बँकेतून फोन करून OTP आणि डिजिटल अरेस्टची धमकी दिली' }
+      { label: 'पेन्शन तक्रार', utterance: 'माझी दयानंद पेन्शन दोन महिन्यांपासून आली नाही' },
+      { label: 'ओटीपी / फसवणूक', utterance: 'कोणीतरी बँकेतून फोन करून ओटीपी आणि डिजिटल अरेस्टची धमकी दिली' }
     ];
   }
   if (lang === 'hi') {
     return [
       { label: 'मैं ठीक हूँ', utterance: 'मैं आज बिल्कुल ठीक हूँ' },
       { label: 'सीनियर कार्ड / बस पास', utterance: 'मेरा डिजिटल वरिष्ठ नागरिक पहचान पत्र और बस पास दिखाओ' },
-      { label: 'पेंशन जांच', utterance: 'मेरी DSSS पेंशन दो महीने से नहीं आई है' },
-      { label: 'OTP / फ्रॉड जांच', utterance: 'किसी ने बैंक से फोन करके OTP और डिजिटल अरेस्ट की धमकी दी' }
+      { label: 'पेंशन जांच', utterance: 'मेरी दयानंद पेंशन दो महीने से नहीं आई है' },
+      { label: 'ओटीपी / फ्रॉड जांच', utterance: 'किसी ने बैंक से फोन करके ओटीपी और डिजिटल अरेस्ट की धमकी दी' }
     ];
   }
   return [
@@ -491,13 +491,29 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
       let callTarget: IntentResult['callTarget'];
       if (rule.intent === 'direct_call') {
         if (/108|ambulance|एम्बुलेंस|अ‍ॅम्ब्युलन्स/i.test(cleaned)) {
-          callTarget = { name: '108 Emergency Ambulance', relation: 'Goa DHS Emergency', phone: '108' };
+          callTarget = {
+            name: lang === 'en' ? '108 Emergency Ambulance' : lang === 'mr' ? '108 अ‍ॅम्ब्युलन्स' : '108 एम्बुलेंस',
+            relation: 'Goa DHS Emergency',
+            phone: '108'
+          };
         } else if (/112|police|officer|ऑफिसर/i.test(cleaned)) {
-          callTarget = { name: 'PSI Sandeep Dessai', relation: 'Panaji Beat Officer', phone: '+91 832 242 8482' };
+          callTarget = {
+            name: lang === 'en' ? 'PSI Sandeep Dessai' : lang === 'hi' ? 'पीएसआई संदीप देसाई' : 'पीएसआय संदीप देसाई',
+            relation: 'Panaji Beat Officer',
+            phone: '+91 832 242 8482'
+          };
         } else if (/14567|elderline/i.test(cleaned)) {
-          callTarget = { name: 'Elderline 14567', relation: 'National Senior Helpline', phone: '14567' };
+          callTarget = {
+            name: lang === 'en' ? 'Elderline 14567' : lang === 'kok' ? 'एल्डरलायन 14567' : 'एल्डरलाइन 14567',
+            relation: 'National Senior Helpline',
+            phone: '14567'
+          };
         } else {
-          callTarget = { name: 'Rohan Naik', relation: 'Son (Family Contact)', phone: '+91 98221 00419' };
+          callTarget = {
+            name: lang === 'en' ? 'Rohan Naik' : lang === 'kok' ? 'रोहन नायक (पूत)' : lang === 'mr' ? 'रोहन नाईक (मुलगा)' : 'रोहन नाईक (बेटा)',
+            relation: 'Son (Family Contact)',
+            phone: '+91 98221 00419'
+          };
         }
       }
 

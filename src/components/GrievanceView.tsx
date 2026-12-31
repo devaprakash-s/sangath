@@ -32,6 +32,7 @@ export const GrievanceView: React.FC<Props> = ({
   onSpeakText
 }) => {
   const c = COPY[lang];
+  const gv = c.grievanceView;
   const [category, setCategory] = useState<GrievanceTicket['category']>('Pension & DSSS');
   const [confidential, setConfidential] = useState(false);
   const [simulateFamilyView, setSimulateFamilyView] = useState(false);
@@ -45,7 +46,7 @@ export const GrievanceView: React.FC<Props> = ({
     const cleaned = draftText.trim();
     if (!cleaned) return;
     onSubmitGrievance(category, cleaned, confidential);
-    setCreatedId('Registered & linked to Elderline 14567');
+    setCreatedId(gv.createdBanner);
     onDraftChange('');
     setConfidential(false);
   };
@@ -59,9 +60,7 @@ export const GrievanceView: React.FC<Props> = ({
       {/* Voice Grievance Registration */}
       <section className="card">
         <h2 className="section-heading">{c.doors.grievance.title}</h2>
-        <p className="section-sub">
-          Speak in Konkani, Marathi, Hindi, or English. Sangath drafts your complaint, assigns the right Goa department, and links it to Elderline 14567.
-        </p>
+        <p className="section-sub">{gv.sub}</p>
 
         {createdId && (
           <div className="card" style={{ background: 'var(--green-soft)', borderColor: 'var(--green)' }} data-testid="grievance-created-banner">
@@ -83,7 +82,7 @@ export const GrievanceView: React.FC<Props> = ({
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="grv-category" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-            Department / Topic
+            {gv.deptLabel}
           </label>
           <select
             id="grv-category"
@@ -96,22 +95,22 @@ export const GrievanceView: React.FC<Props> = ({
             }}
             data-testid="grievance-category"
           >
-            <option value="Pension & DSSS">Pension & DSSS (Social Welfare)</option>
-            <option value="Healthcare">Healthcare / Hospital / Medicines</option>
-            <option value="Civic & Utility">Civic, Water, Power & Goa Online</option>
-            <option value="Police & Safety">Police & Neighbourhood Safety</option>
+            <option value="Pension & DSSS">{gv.deptOptions['Pension & DSSS']}</option>
+            <option value="Healthcare">{gv.deptOptions.Healthcare}</option>
+            <option value="Civic & Utility">{gv.deptOptions['Civic & Utility']}</option>
+            <option value="Police & Safety">{gv.deptOptions['Police & Safety']}</option>
             <option value="Abuse / Abandonment / Fraud">
-              Confidential: Neglect, Abuse, Property Coercion or Fraud
+              {gv.deptOptions['Abuse / Abandonment / Fraud']}
             </option>
           </select>
 
           <label htmlFor="grv-text" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-            Your Complaint (Spoken or Typed)
+            {gv.complaintLabel}
           </label>
           <textarea
             id="grv-text"
             className="textarea-field"
-            placeholder="Example: My DSSS pension has not been credited for two months."
+            placeholder={gv.complaintPlaceholder}
             value={draftText}
             onChange={(e) => onDraftChange(e.target.value)}
             data-testid="grievance-textarea"
@@ -119,9 +118,9 @@ export const GrievanceView: React.FC<Props> = ({
 
           <div className="toggle-row" style={{ paddingTop: 4, paddingBottom: 14 }}>
             <div>
-              <strong>Keep strictly confidential from family contacts</strong>
+              <strong>{gv.keepPrivateTitle}</strong>
               <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-                Routes only to Elderline 14567 and Maintenance Tribunal.
+                {gv.keepPrivateSub}
               </div>
             </div>
             <button
@@ -131,7 +130,7 @@ export const GrievanceView: React.FC<Props> = ({
               aria-pressed={confidential}
               data-testid="grievance-confidential-toggle"
             >
-              {confidential ? 'LOCKED' : 'OFF'}
+              {confidential ? gv.lockedLabel : gv.offLabel}
             </button>
           </div>
 
@@ -150,7 +149,7 @@ export const GrievanceView: React.FC<Props> = ({
       <section className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           <h3 className="section-heading" style={{ margin: 0 }}>
-            Tracked Complaints ({visibleTickets.length})
+            {gv.trackedHeading} ({visibleTickets.length})
           </h3>
           <button
             type="button"
@@ -160,7 +159,7 @@ export const GrievanceView: React.FC<Props> = ({
             data-testid="family-privacy-preview-btn"
           >
             <EyeOff size={16} />
-            {simulateFamilyView ? 'Showing: Family Caregiver View' : 'Test Family Privacy Shield'}
+            {simulateFamilyView ? gv.showingFamilyBtn : gv.testFamilyBtn}
           </button>
         </div>
 
@@ -168,7 +167,7 @@ export const GrievanceView: React.FC<Props> = ({
           <div className="card card-secure" style={{ padding: 14, marginBottom: 14 }} data-testid="family-shield-banner">
             <strong style={{ color: '#4c1d95' }}>
               <Lock size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              Family Privacy Shield Active: {hiddenCount} confidential protection complaint(s) completely hidden from family view.
+              {gv.familyShieldPrefix} {hiddenCount} {gv.familyShieldSuffix}
             </strong>
           </div>
         )}
@@ -186,14 +185,14 @@ export const GrievanceView: React.FC<Props> = ({
                 <span className="badge badge-navy">{t.status}</span>
                 {t.confidential && (
                   <span className="badge badge-purple">
-                    <Lock size={12} /> Hidden from Family
+                    <Lock size={12} /> {gv.hiddenFromFamilyBadge}
                   </span>
                 )}
               </div>
             </div>
             <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{t.summary}</p>
             <p style={{ margin: '0 0 6px', fontSize: '0.84rem', color: 'var(--muted)' }}>
-              {t.department} | Elderline Ref: <strong>{t.elderlineRef}</strong> | SLA: {t.slaDaysRemaining} days
+              {t.department} | {gv.elderlineRefLabel}: <strong>{t.elderlineRef}</strong> | {gv.slaLabel}: {t.slaDaysRemaining} {gv.daysUnit}
             </p>
             <div style={{ fontSize: '0.84rem', borderTop: '1px solid var(--border)', paddingTop: 8, marginTop: 8 }}>
               {t.updates.map((u, idx) => (
@@ -207,10 +206,10 @@ export const GrievanceView: React.FC<Props> = ({
               className="pill-btn"
               style={{ marginTop: 8, minHeight: 44 }}
               onClick={() =>
-                onSpeakText(`Complaint ${t.id}. Status is ${t.status}. Department: ${t.department}. ${t.summary}`)
+                onSpeakText(`${t.id}. ${t.status}. ${t.summary}`)
               }
             >
-              <Volume2 size={16} /> Listen to Status
+              <Volume2 size={16} /> {gv.listenStatusBtn}
             </button>
           </article>
         ))}

@@ -20,7 +20,6 @@ import {
   Volume2
 } from 'lucide-react';
 import { COPY } from '../data/i18n';
-import { BHASHINI_LANG_CODES } from '../lib/bhashini';
 import {
   CarePrivacyArt,
   CheckInSunArt,
@@ -92,7 +91,9 @@ export const SeniorHome: React.FC<Props> = ({
   const nextMed = reminders.find((r) => !r.taken) || null;
   const pendingMeds = reminders.filter((r) => !r.taken).length;
 
-  const todayLabel = new Date().toLocaleDateString('en-IN', {
+  const dateLocale =
+    lang === 'hi' ? 'hi-IN' : lang === 'mr' || lang === 'kok' ? 'mr-IN' : 'en-IN';
+  const todayLabel = new Date().toLocaleDateString(dateLocale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short'
@@ -118,19 +119,19 @@ export const SeniorHome: React.FC<Props> = ({
               <span>{todayLabel}</span>
             </div>
             <span className="bhashini-micro-tag">
-              <Cpu size={12} /> BHASHINI {BHASHINI_LANG_CODES[lang].native} [{BHASHINI_LANG_CODES[lang].bhashini}]
+              <Cpu size={12} /> {c.bhashiniBadge}
             </span>
           </div>
 
           <p className="greeting-line">{c.greeting}</p>
 
-          {/* 3-Step Visual Pictogram Guide (Zero Reading Needed) */}
+          {/* 3-Step Visual Pictogram Guide (100% Native Localized) */}
           <div className="visual-steps" aria-hidden="true">
-            <span className="v-step"><Mic size={13} /> 1. Speak</span>
+            <span className="v-step"><Mic size={13} /> {c.steps[0]}</span>
             <span className="v-arrow">&rarr;</span>
-            <span className="v-step"><Volume2 size={13} /> 2. Listen</span>
+            <span className="v-step"><Volume2 size={13} /> {c.steps[1]}</span>
             <span className="v-arrow">&rarr;</span>
-            <span className="v-step v-step-green"><CheckCircle2 size={13} /> 3. Confirm</span>
+            <span className="v-step v-step-green"><CheckCircle2 size={13} /> {c.steps[2]}</span>
           </div>
 
         <div className="mic-wrap">
@@ -215,9 +216,9 @@ export const SeniorHome: React.FC<Props> = ({
               <div className="inline-scam-banner" data-testid="inline-scam-guard">
                 <ShieldBan size={22} style={{ flexShrink: 0 }} />
                 <div>
-                  <strong>STOP - LIKELY PHONE SCAM DETECTED</strong>
+                  <strong>{c.inlineCards.scamTitle}</strong>
                   <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                    Never share OTP, PIN, or money. Goa Police &amp; banks NEVER do &quot;digital arrest&quot;.
+                    {c.inlineCards.scamSub}
                   </div>
                 </div>
               </div>
@@ -240,10 +241,10 @@ export const SeniorHome: React.FC<Props> = ({
                     <SeniorPortraitAvatar size={46} />
                     <div>
                       <span style={{ fontSize: '0.68rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
-                        GOA DIGITAL SENIOR ID &amp; KTC BUS PASS
+                        {c.inlineCards.idHeader}
                       </span>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, marginTop: 2 }}>
-                        {senior.name} ({senior.age}y) - {senior.id}
+                        {c.seniorDisplayName} ({senior.age} {c.inlineCards.idAgeSuffix}) - {senior.id}
                       </div>
                     </div>
                   </div>
@@ -251,12 +252,12 @@ export const SeniorHome: React.FC<Props> = ({
                 </div>
                 <div className="id-grid">
                   <div>
-                    <span className="id-k">DSSS Pension</span>
-                    <span className="id-v">{senior.dsssStatus}</span>
+                    <span className="id-k">{c.inlineCards.idPensionLabel}</span>
+                    <span className="id-v">{c.dsssStatusDisplay}</span>
                   </div>
                   <div>
-                    <span className="id-k">Bus Pass &amp; Helplines</span>
-                    <span className="id-v">50% KTC | 112 · 108 · 14567</span>
+                    <span className="id-k">{c.inlineCards.idBusLabel}</span>
+                    <span className="id-v">{c.inlineCards.idBusValue}</span>
                   </div>
                 </div>
               </div>
@@ -265,11 +266,11 @@ export const SeniorHome: React.FC<Props> = ({
             {lastIntent?.inlineCard === 'pension_status' && (
               <div className="inline-info-card" data-testid="inline-pension-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <strong>Dayanand Social Security Scheme (DSSS)</strong>
-                  <span className="badge badge-green">Active · Rs 2,000/mo</span>
+                  <strong>{c.inlineCards.pensionTitle}</strong>
+                  <span className="badge badge-green">{c.inlineCards.pensionActiveBadge}</span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--body)', marginTop: 4 }}>
-                  Last Credited: <strong>{senior.lastPensionDate}</strong> | ID: <strong>{senior.dsssId}</strong>
+                  {c.inlineCards.pensionLastCredited}: <strong>{senior.lastPensionDate}</strong> | {c.inlineCards.pensionIdLabel}: <strong>{senior.dsssId}</strong>
                 </div>
               </div>
             )}
@@ -282,14 +283,14 @@ export const SeniorHome: React.FC<Props> = ({
                 data-testid="inline-call-card"
               >
                 <PhoneCall size={22} />
-                Call {lastIntent.callTarget.name} - {lastIntent.callTarget.phone}
+                {c.inlineCards.callBtnPrefix}: {lastIntent.callTarget.name} - {lastIntent.callTarget.phone}
               </a>
             )}
 
             {lastIntent?.inlineCard === 'scam_guard' && (
               <div style={{ marginBottom: 8 }}>
                 <a href="tel:1930" className="btn btn-red btn-full" style={{ minHeight: 50 }}>
-                  <PhoneCall size={19} /> Call Cyber Crime Helpline 1930
+                  <PhoneCall size={19} /> {c.inlineCards.scamCallBtn}
                 </a>
               </div>
             )}
@@ -319,7 +320,7 @@ export const SeniorHome: React.FC<Props> = ({
                   data-testid="voice-confirm-yes"
                 >
                   {pendingIntent.intent === 'scam_guard'
-                    ? 'Alert 1930 & Beat Officer'
+                    ? c.inlineCards.scamConfirmBtn
                     : c.confirmYes}
                 </button>
                 <button
@@ -434,8 +435,12 @@ export const SeniorHome: React.FC<Props> = ({
               <p className="checkin-title">{checkedInToday ? c.checkinDone : c.checkinTitle}</p>
               <p className="checkin-sub">
                 {checkedInToday && senior.lastCheckInAt
-                  ? `${senior.lastCheckInAt} · Beat ${senior.beatCode}`
-                  : `Beat ${senior.beatCode} · 1-Tap Safe`}
+                  ? `${
+                      senior.lastCheckInAt === 'Verified by Beat Visit'
+                        ? c.verifiedByBeatVisit
+                        : senior.lastCheckInAt.replace(/^(Today|आज|आयज)/, c.todayPrefix).replace(/\s*(AM|PM|am|pm)/g, '')
+                    } · ${c.beatLabel}`
+                  : `${c.beatLabel} · ${c.checkinQuickSub}`}
               </p>
             </div>
           </button>
@@ -449,7 +454,7 @@ export const SeniorHome: React.FC<Props> = ({
             <MedicineVisualArt />
             <div style={{ flex: 1 }}>
               <div className="next-med-k">
-                {nextMed ? `${c.nextMedLabel} · ${nextMed.time}` : c.nextMedLabel}
+                {nextMed ? `${c.nextMedLabel} · ${c.reminderTimes[nextMed.titleKey]}` : c.nextMedLabel}
               </div>
               <div className="next-med-v">
                 {nextMed ? c.reminders[nextMed.titleKey] : c.allMedsDone}
@@ -473,8 +478,8 @@ export const SeniorHome: React.FC<Props> = ({
             <div>
               <h3 className="door-title">{c.doors.sos.title}</h3>
               <div className="door-visual-chips">
-                <span className="mini-pill"><ShieldAlert size={13} /> 5s Safe SOS</span>
-                <span className="mini-pill"><Lock size={13} /> Private Shield</span>
+                <span className="mini-pill"><ShieldAlert size={13} /> {c.doorPills.sos[0]}</span>
+                <span className="mini-pill"><Lock size={13} /> {c.doorPills.sos[1]}</span>
               </div>
             </div>
           </button>
@@ -492,8 +497,8 @@ export const SeniorHome: React.FC<Props> = ({
             <div>
               <h3 className="door-title">{c.doors.services.title}</h3>
               <div className="door-visual-chips">
-                <span className="mini-pill"><BadgeCheck size={13} /> KTC Bus ID</span>
-                <span className="mini-pill"><Stethoscope size={13} /> Home Doctor</span>
+                <span className="mini-pill"><BadgeCheck size={13} /> {c.doorPills.services[0]}</span>
+                <span className="mini-pill"><Stethoscope size={13} /> {c.doorPills.services[1]}</span>
               </div>
             </div>
           </button>
@@ -511,8 +516,8 @@ export const SeniorHome: React.FC<Props> = ({
             <div>
               <h3 className="door-title">{c.doors.grievance.title}</h3>
               <div className="door-visual-chips">
-                <span className="mini-pill"><Mic size={13} /> Speak Issue</span>
-                <span className="mini-pill"><CheckCircle2 size={13} /> Track 14567</span>
+                <span className="mini-pill"><Mic size={13} /> {c.doorPills.grievance[0]}</span>
+                <span className="mini-pill"><CheckCircle2 size={13} /> {c.doorPills.grievance[1]}</span>
               </div>
             </div>
           </button>
@@ -526,14 +531,14 @@ export const SeniorHome: React.FC<Props> = ({
             <div className="door-top">
               <CarePrivacyArt />
               <span className="door-meta">
-                {pendingMeds} {c.doorMeta.careLeft} · GPS {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
+                {pendingMeds} {c.doorMeta.careLeft} · {consent.shareLocationWithPolice ? c.gpsOn : c.gpsOff}
               </span>
             </div>
             <div>
               <h3 className="door-title">{c.doors.care.title}</h3>
               <div className="door-visual-chips">
-                <span className="mini-pill"><Shield size={13} /> Police/Family Split</span>
-                <span className="mini-pill"><HeartHandshake size={13} /> Helper</span>
+                <span className="mini-pill"><Shield size={13} /> {c.doorPills.care[0]}</span>
+                <span className="mini-pill"><HeartHandshake size={13} /> {c.doorPills.care[1]}</span>
               </div>
             </div>
           </button>
@@ -545,28 +550,28 @@ export const SeniorHome: React.FC<Props> = ({
             <span className="qh-ico qh-ico-red"><Shield size={17} /></span>
             <div>
               <div className="qh-num">112</div>
-              <div className="qh-lbl">Goa Police</div>
+              <div className="qh-lbl">{c.helplines.police}</div>
             </div>
           </a>
           <a href="tel:108" className="qh-item">
             <span className="qh-ico qh-ico-teal"><Ambulance size={17} /></span>
             <div>
               <div className="qh-num">108</div>
-              <div className="qh-lbl">Ambulance</div>
+              <div className="qh-lbl">{c.helplines.ambulance}</div>
             </div>
           </a>
           <a href="tel:14567" className="qh-item">
             <span className="qh-ico qh-ico-amber"><PhoneCall size={17} /></span>
             <div>
               <div className="qh-num">14567</div>
-              <div className="qh-lbl">Elderline</div>
+              <div className="qh-lbl">{c.helplines.elderline}</div>
             </div>
           </a>
           <a href="tel:1930" className="qh-item">
             <span className="qh-ico qh-ico-purple"><ShieldBan size={17} /></span>
             <div>
               <div className="qh-num">1930</div>
-              <div className="qh-lbl">Cyber Scam</div>
+              <div className="qh-lbl">{c.helplines.cyber}</div>
             </div>
           </a>
         </div>

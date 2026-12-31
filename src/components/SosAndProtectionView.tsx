@@ -24,11 +24,22 @@ export const SosAndProtectionView: React.FC<Props> = ({
   onSubmitConfidentialReport
 }) => {
   const c = COPY[lang];
+  const sv = c.sosView;
   const policy = resolveSosRecipients(consent);
+  const localizedPolicy = [
+    sv.policyDial,
+    policy.shareLocationWithPolice ? sv.policyPoliceOn : sv.policyPoliceOff,
+    policy.shareLocationWithFamily ? sv.policyFamilyOn : sv.policyFamilyOff
+  ].join(' | ');
+
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [issueType, setIssueType] = useState('Property Coercion / Financial Fraud');
+  const [issueType, setIssueType] = useState(sv.abuseTypes[0]);
   const [reportText, setReportText] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIssueType(COPY[lang].sosView.abuseTypes[0]);
+  }, [lang]);
 
   useEffect(() => {
     if (countdown === null) return;
@@ -43,7 +54,7 @@ export const SosAndProtectionView: React.FC<Props> = ({
 
   const handleConfidentialSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = reportText.trim() || `${issueType} reported via confidential protection desk`;
+    const cleaned = reportText.trim() || `${issueType}`;
     onSubmitConfidentialReport(issueType, cleaned);
     setSubmittedRef(`CONF-${Date.now().toString().slice(-4)}`);
     setReportText('');
@@ -56,13 +67,13 @@ export const SosAndProtectionView: React.FC<Props> = ({
       </button>
 
       {/* Emergency SOS Card */}
-      <section className="card card-danger" aria-label="Emergency SOS">
+      <section className="card card-danger" aria-label={c.doors.sos.title}>
         <h2 className="section-heading" style={{ color: 'var(--red)' }}>
           <ShieldAlert size={24} style={{ verticalAlign: 'text-bottom', marginRight: 8 }} />
           {c.doors.sos.title}
         </h2>
         <p className="section-sub" style={{ color: 'var(--ink)' }}>
-          {policy.policySummary}
+          {localizedPolicy}
         </p>
 
         {activeSos && activeSos.status !== 'Resolved' ? (
@@ -75,11 +86,11 @@ export const SosAndProtectionView: React.FC<Props> = ({
               {c.sosActiveBanner} ({activeSos.id})
             </p>
             <p style={{ margin: '0 0 6px', fontSize: '0.9rem' }}>
-              Beat Officer: <strong>{activeSos.assignedOfficer}</strong> ({activeSos.policeStation})
+              {sv.beatOfficerLabel}: <strong>{c.beatOfficerDisplayName}</strong> ({activeSos.policeStation})
             </p>
             <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--muted)' }}>
-              Police GPS Shared: <strong>{activeSos.sharedWithPolice ? 'YES (Consented)' : 'NO'}</strong> | Family GPS Shared:{' '}
-              <strong>{activeSos.sharedWithFamily ? 'YES (Consented)' : 'NO (Withheld)'}</strong>
+              {sv.policeGpsLabel}: <strong>{activeSos.sharedWithPolice ? sv.yesConsented : sv.noLabel}</strong> | {sv.familyGpsLabel}:{' '}
+              <strong>{activeSos.sharedWithFamily ? sv.yesConsented : sv.noWithheld}</strong>
             </p>
           </div>
         ) : countdown !== null ? (
@@ -101,7 +112,7 @@ export const SosAndProtectionView: React.FC<Props> = ({
                 }}
                 data-testid="sos-send-now-btn"
               >
-                Send SOS Now
+                {sv.sendNowBtn}
               </button>
               <button
                 type="button"
@@ -129,26 +140,26 @@ export const SosAndProtectionView: React.FC<Props> = ({
         <div className="helpline-grid">
           <a href="tel:112" className="helpline-card">
             <span className="helpline-num">112</span>
-            <span>Goa Police</span>
+            <span>{c.helplines.police}</span>
           </a>
           <a href="tel:108" className="helpline-card">
             <span className="helpline-num">108</span>
-            <span>Ambulance</span>
+            <span>{c.helplines.ambulance}</span>
           </a>
           <a href="tel:14567" className="helpline-card">
             <span className="helpline-num">14567</span>
-            <span>Elderline</span>
+            <span>{c.helplines.elderline}</span>
           </a>
         </div>
 
         <p style={{ margin: '14px 0 0', fontSize: '0.86rem', color: 'var(--muted)' }}>
           <PhoneCall size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          Assigned Beat Officer: <strong>{senior.beatOfficerName}</strong> ({senior.beatOfficerPhone})
+          {sv.assignedOfficerLabel}: <strong>{c.beatOfficerDisplayName}</strong> ({senior.beatOfficerPhone})
         </p>
       </section>
 
       {/* Confidential Abuse, Abandonment & Fraud Reporting (Requirement 9 & 15) */}
-      <section className="card card-secure" aria-label="Confidential Protection Report">
+      <section className="card card-secure" aria-label={c.confidentialTitle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
           <span className="badge badge-purple">
             <Lock size={14} /> {c.confidentialBadge}
@@ -159,7 +170,7 @@ export const SosAndProtectionView: React.FC<Props> = ({
             style={{ minHeight: 40, fontSize: '0.8rem' }}
             onClick={onBack}
           >
-            Quick Hide
+            {sv.quickHide}
           </button>
         </div>
 
@@ -172,16 +183,16 @@ export const SosAndProtectionView: React.FC<Props> = ({
           <div className="card" style={{ borderColor: '#5b21b6' }} data-testid="confidential-submitted-banner">
             <p style={{ margin: '0 0 6px', fontWeight: 800, color: '#4c1d95' }}>
               <ShieldCheck size={20} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              Confidential Case Sealed ({submittedRef})
+              {sv.confSealed} ({submittedRef})
             </p>
             <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              Routed directly to Elderline 14567 & Maintenance Tribunal. Family contacts have ZERO access or notification.
+              {sv.confSealedSub}
             </p>
           </div>
         ) : (
           <form onSubmit={handleConfidentialSubmit}>
             <label htmlFor="abuse-type" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-              What do you need protection from?
+              {sv.abuseTypeLabel}
             </label>
             <select
               id="abuse-type"
@@ -189,19 +200,18 @@ export const SosAndProtectionView: React.FC<Props> = ({
               value={issueType}
               onChange={(e) => setIssueType(e.target.value)}
             >
-              <option>Property Coercion / Financial Fraud</option>
-              <option>Neglect or Abandonment</option>
-              <option>Domestic Abuse or Threats</option>
-              <option>Cyber / Phone Banking Scam</option>
+              {sv.abuseTypes.map((opt) => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
             </select>
 
             <label htmlFor="abuse-notes" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-              Brief details (or speak via home mic)
+              {sv.abuseNotesLabel}
             </label>
             <textarea
               id="abuse-notes"
               className="textarea-field"
-              placeholder="Describe what happened in any language. Family members cannot see this."
+              placeholder={sv.abusePlaceholder}
               value={reportText}
               onChange={(e) => setReportText(e.target.value)}
               data-testid="confidential-textarea"
@@ -213,7 +223,7 @@ export const SosAndProtectionView: React.FC<Props> = ({
               style={{ background: '#4c1d95' }}
               data-testid="confidential-submit-btn"
             >
-              <Lock size={20} /> Submit Confidential Report (Hidden from Family)
+              <Lock size={20} /> {sv.confSubmitBtn}
             </button>
           </form>
         )}

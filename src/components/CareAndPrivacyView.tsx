@@ -27,6 +27,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
   onSpeakText
 }) => {
   const c = COPY[lang];
+  const cv = c.careView;
   const [helperName, setHelperName] = useState(consent.assistedConsentHelperName || '');
   const [helperRole, setHelperRole] = useState<ConsentSettings['assistedConsentHelperRole']>(
     consent.assistedConsentHelperRole
@@ -41,7 +42,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
       assistedConsentEnabled: true,
       assistedConsentHelperName: helperName.trim(),
       assistedConsentHelperRole: helperRole,
-      assistedConsentRecordedAt: new Date().toLocaleString('en-IN')
+      assistedConsentRecordedAt: new Date().toLocaleString(lang === 'en' ? 'en-IN' : 'hi-IN')
     });
   };
 
@@ -54,26 +55,28 @@ export const CareAndPrivacyView: React.FC<Props> = ({
       {/* Daily Medicine & Appointment Reminders (Requirement 7) */}
       <section className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-          <h2 className="section-heading" style={{ margin: 0 }}>Daily Voice Reminders</h2>
+          <h2 className="section-heading" style={{ margin: 0 }}>{cv.remindersHeading}</h2>
           <button
             type="button"
             className="pill-btn"
             style={{ minHeight: 44 }}
             onClick={() => {
               const summary = reminders
-                .map((r) => `${r.time}: ${c.reminders[r.titleKey]}, ${r.taken ? 'done' : 'pending'}`)
+                .map((r) => `${c.reminderTimes[r.titleKey]}: ${c.reminders[r.titleKey]}`)
                 .join('. ');
               onSpeakText(summary);
             }}
           >
-            <Volume2 size={16} /> Read All Aloud
+            <Volume2 size={16} /> {cv.readAllBtn}
           </button>
         </div>
 
         {reminders.map((r) => (
           <div key={r.id} className="toggle-row">
             <div>
-              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent)' }}>{r.time}</div>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent)' }}>
+                {c.reminderTimes[r.titleKey]}
+              </div>
               <div style={{ fontWeight: 700 }}>{c.reminders[r.titleKey]}</div>
             </div>
             <button
@@ -96,7 +99,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
       </section>
 
       {/* DPDP Granular Privacy & Consent Controls (Requirement 15) */}
-      <section className="card card-teal" aria-label="Privacy and Consent Controls">
+      <section className="card card-teal" aria-label={c.privacyHeading}>
         <h3 className="section-heading">
           <ShieldCheck size={22} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
           {c.privacyHeading}
@@ -109,7 +112,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
           <div>
             <strong>{c.privacyPoliceLabel}</strong>
             <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Independent consent 1 of 2: turning this on does NOT enable family tracking.
+              {cv.policeNote}
             </div>
           </div>
           <button
@@ -124,7 +127,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
             aria-pressed={consent.shareLocationWithPolice}
             data-testid="consent-police-toggle"
           >
-            {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
+            {consent.shareLocationWithPolice ? cv.onLabel : cv.offLabel}
           </button>
         </div>
 
@@ -132,7 +135,7 @@ export const CareAndPrivacyView: React.FC<Props> = ({
           <div>
             <strong>{c.privacyFamilyLabel}</strong>
             <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Independent consent 2 of 2: family never sees confidential abuse complaints regardless of this switch.
+              {cv.familyNote}
             </div>
           </div>
           <button
@@ -147,15 +150,17 @@ export const CareAndPrivacyView: React.FC<Props> = ({
             aria-pressed={consent.shareLocationWithFamily}
             data-testid="consent-family-toggle"
           >
-            {consent.shareLocationWithFamily ? 'ON' : 'OFF'}
+            {consent.shareLocationWithFamily ? cv.onLabel : cv.offLabel}
           </button>
         </div>
 
         <div className="toggle-row">
           <div>
-            <strong>Routine Location Retention Cap ({consent.locationRetentionHours}h max)</strong>
+            <strong>
+              {cv.retentionPrefix}{consent.locationRetentionHours}{cv.retentionSuffix}
+            </strong>
             <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Active stored pings: {locationPings.length}. Emergency SOS alerts stay auditable; routine pings auto-purge.
+              {cv.activePingsLabel}: {locationPings.length}. {cv.retentionTail}
             </div>
             {pruneNotice && (
               <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--green)', marginTop: 4 }}>
@@ -170,13 +175,13 @@ export const CareAndPrivacyView: React.FC<Props> = ({
               const removed = onPruneLocations();
               setPruneNotice(
                 removed > 0
-                  ? `Purged ${removed} expired routine ping(s) older than 24 hours.`
-                  : 'All stored routine pings are within the 24-hour retention cap.'
+                  ? `${cv.purgedPrefix} ${removed} ${cv.purgedSuffix}`
+                  : cv.withinCapMsg
               );
             }}
             data-testid="prune-pings-btn"
           >
-            <Trash2 size={16} /> Purge Expired
+            <Trash2 size={16} /> {cv.purgeBtn}
           </button>
         </div>
       </section>
@@ -185,38 +190,42 @@ export const CareAndPrivacyView: React.FC<Props> = ({
       <section className="card">
         <h3 className="section-heading">
           <Lock size={20} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-          Assisted Access & Witnessed Consent
+          {cv.assistedHeading}
         </h3>
-        <p className="section-sub">
-          If a senior citizen prefers help from an authorized family member, verified volunteer, or Goa Online e-Seva Kendra operator, record explicit witnessed consent here.
-        </p>
+        <p className="section-sub">{cv.assistedSub}</p>
 
         {consent.assistedConsentEnabled && (
           <div className="card" style={{ background: 'var(--green-soft)', borderColor: 'var(--green)', padding: 14 }}>
             <strong style={{ color: 'var(--green)' }}>
-              Assisted Consent Active: {consent.assistedConsentHelperName} ({consent.assistedConsentHelperRole})
+              {cv.assistedActiveLabel}: {consent.assistedConsentHelperName} (
+              {consent.assistedConsentHelperRole === 'Verified Volunteer'
+                ? cv.helperRoles.volunteer
+                : consent.assistedConsentHelperRole === 'Authorized Family'
+                  ? cv.helperRoles.family
+                  : cv.helperRoles.eseva}
+              )
             </strong>
             <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Recorded: {consent.assistedConsentRecordedAt}
+              {cv.recordedLabel}: {consent.assistedConsentRecordedAt}
             </div>
           </div>
         )}
 
         <form onSubmit={handleSaveAssisted}>
           <label htmlFor="helper-name" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-            Authorized Helper Name
+            {cv.helperNameLabel}
           </label>
           <input
             id="helper-name"
             className="input-field"
-            placeholder="e.g., Ananya Shirodkar (Verified Volunteer #GA-V-209)"
+            placeholder={cv.helperPlaceholder}
             value={helperName}
             onChange={(e) => setHelperName(e.target.value)}
             data-testid="assisted-helper-input"
           />
 
           <label htmlFor="helper-role" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
-            Helper Role
+            {cv.helperRoleLabel}
           </label>
           <select
             id="helper-role"
@@ -226,13 +235,13 @@ export const CareAndPrivacyView: React.FC<Props> = ({
               setHelperRole(e.target.value as ConsentSettings['assistedConsentHelperRole'])
             }
           >
-            <option value="Verified Volunteer">Verified Volunteer</option>
-            <option value="Authorized Family">Authorized Family</option>
-            <option value="e-Seva Operator">e-Seva Operator</option>
+            <option value="Verified Volunteer">{cv.helperRoles.volunteer}</option>
+            <option value="Authorized Family">{cv.helperRoles.family}</option>
+            <option value="e-Seva Operator">{cv.helperRoles.eseva}</option>
           </select>
 
           <button type="submit" className="btn btn-primary btn-full" data-testid="save-assisted-btn">
-            Record Witnessed Assisted Consent
+            {cv.saveAssistedBtn}
           </button>
         </form>
       </section>
@@ -241,14 +250,14 @@ export const CareAndPrivacyView: React.FC<Props> = ({
       <section className="card card-soft">
         <h3 className="section-heading">
           <WifiOff size={20} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-          Offline & Feature-Phone Fallback
+          {cv.offlineHeading}
         </h3>
         <p style={{ margin: '0 0 8px', fontSize: '0.9rem' }}>
-          Sangath installs as an offline-ready lightweight PWA (&lt;250 KB) for affordable Android smartphones on 2G/3G networks.
+          {cv.offlineP1}
         </p>
         <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--muted)' }}>
           <Phone size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          <strong>Feature-Phone Senior Bridge:</strong> Seniors without smartphones can give a missed call to the toll-free Sangath IVR gateway (integrated with Elderline 14567 &amp; Dial 112) to trigger Konkani/Marathi/Hindi voice check-in or SOS callback using BHASHINI Telephony ASR/TTS.
+          <strong>{cv.offlineP2Title}</strong> {cv.offlineP2Body}
         </p>
       </section>
     </div>

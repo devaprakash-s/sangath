@@ -133,14 +133,15 @@ export function App() {
   }, [role, screen]);
 
   const handleDailyCheckIn = useCallback(() => {
-    const timeStr = new Date().toLocaleTimeString('en-IN', {
+    const timeLocale = lang === 'hi' ? 'hi-IN' : lang === 'mr' || lang === 'kok' ? 'mr-IN' : 'en-IN';
+    const timeStr = new Date().toLocaleTimeString(timeLocale, {
       hour: '2-digit',
       minute: '2-digit',
-      hour12: true
+      hour12: lang === 'en'
     });
     setSeniors((prev) =>
       prev.map((s, idx) =>
-        idx === 0 ? { ...s, checkInStatus: 'ok', lastCheckInAt: `Today, ${timeStr}` } : s
+        idx === 0 ? { ...s, checkInStatus: 'ok', lastCheckInAt: `${COPY[lang].todayPrefix}, ${timeStr}` } : s
       )
     );
     const spoken = COPY[lang].checkinDone;
@@ -305,14 +306,15 @@ export function App() {
       if (!intentRes.requiresConfirmation) {
         setPendingIntent(null);
         if (intentRes.intent === 'checkin') {
-          const timeStr = new Date().toLocaleTimeString('en-IN', {
+          const timeLocale = activeLang === 'hi' ? 'hi-IN' : activeLang === 'mr' || activeLang === 'kok' ? 'mr-IN' : 'en-IN';
+          const timeStr = new Date().toLocaleTimeString(timeLocale, {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: true
+            hour12: activeLang === 'en'
           });
           setSeniors((prev) =>
             prev.map((s, idx) =>
-              idx === 0 ? { ...s, checkInStatus: 'ok', lastCheckInAt: `Today, ${timeStr}` } : s
+              idx === 0 ? { ...s, checkInStatus: 'ok', lastCheckInAt: `${COPY[activeLang].todayPrefix}, ${timeStr}` } : s
             )
           );
         } else if (intentRes.targetScreen && intentRes.targetScreen !== 'home') {
@@ -334,7 +336,7 @@ export function App() {
     const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!Rec) {
       const fallbackPhrase = COPY[lang].samplePrompts[0].text;
-      showToast('Microphone API unavailable here - playing natural voice sample.');
+      showToast(COPY[lang].toasts.micUnavailable);
       void processUtterance(fallbackPhrase, lang);
       return;
     }
@@ -353,7 +355,7 @@ export function App() {
       };
       rec.onerror = () => {
         setIsListening(false);
-        showToast('Could not hear clearly. Tap any spoken phrase below or type to ask.');
+        showToast(COPY[lang].toasts.micUnclear);
       };
       rec.onend = () => setIsListening(false);
       recognitionRef.current = rec;
@@ -419,9 +421,9 @@ export function App() {
       setReminders((prev) =>
         prev.map((r) => (r.id === id ? { ...r, taken: !r.taken } : r))
       );
-      showToast('Reminder status updated.');
+      showToast(COPY[lang].toasts.reminderUpdated);
     },
-    [showToast]
+    [lang, showToast]
   );
 
   const handleResetDemo = () => {
@@ -440,7 +442,7 @@ export function App() {
     setLastTranscript('');
     setScreen('home');
     setRole('senior');
-    showToast('Demo state reset cleanly.');
+    showToast(COPY[lang].toasts.demoReset);
   };
 
   const c = COPY[lang];
@@ -513,7 +515,7 @@ export function App() {
                   data-testid="font-scale-btn"
                 >
                   <Type size={16} />
-                  {fontScale === 'normal' ? 'A+' : fontScale === 'large' ? 'A++' : 'A'}
+                  {fontScale === 'normal' ? c.nav.fontNormal : fontScale === 'large' ? c.nav.fontLarge : c.nav.fontXlarge}
                 </button>
                 <button
                   type="button"
@@ -531,7 +533,7 @@ export function App() {
                     onClick={() => setScreen('sos')}
                     data-testid="top-sos-pill"
                   >
-                    <ShieldAlert size={16} /> SOS
+                    <ShieldAlert size={16} /> {c.nav.sosBtn}
                   </button>
                 )}
               </>
@@ -542,7 +544,7 @@ export function App() {
                 className="pill-btn"
                 onClick={() => setKioskMode(false)}
               >
-                <Eye size={15} /> Views
+                <Eye size={15} /> {c.nav.viewsBtn}
               </button>
             )}
           </div>
@@ -553,7 +555,7 @@ export function App() {
       {!kioskMode && (
         <div className="civic-strip" aria-label="Role Switcher">
           <div className="civic-strip-inner">
-            <span className="civic-label">BHASHINI + Government of Goa</span>
+            <span className="civic-label">{c.nav.govBadge}</span>
             <div className="role-tabs">
               <button
                 type="button"
@@ -561,7 +563,7 @@ export function App() {
                 onClick={() => setRole('senior')}
                 data-testid="role-tab-senior"
               >
-                <Mic size={13} /> Senior App
+                <Mic size={13} /> {c.nav.seniorApp}
               </button>
               <button
                 type="button"
@@ -569,7 +571,7 @@ export function App() {
                 onClick={() => setRole('officer')}
                 data-testid="role-tab-officer"
               >
-                <Shield size={13} /> Beat Officer
+                <Shield size={13} /> {c.nav.beatOfficer}
               </button>
               <button
                 type="button"
@@ -577,7 +579,7 @@ export function App() {
                 onClick={() => setRole('control')}
                 data-testid="role-tab-control"
               >
-                <Activity size={13} /> State Control
+                <Activity size={13} /> {c.nav.stateControl}
               </button>
               <button
                 type="button"
@@ -585,7 +587,7 @@ export function App() {
                 onClick={() => setRole('bhashini')}
                 data-testid="role-tab-bhashini"
               >
-                <Cpu size={13} /> BHASHINI API
+                <Cpu size={13} /> {c.nav.bhashiniApi}
               </button>
               <button
                 type="button"
@@ -594,9 +596,9 @@ export function App() {
                   setRole('senior');
                   setKioskMode(true);
                 }}
-                title="Hide role strip for pure Senior Citizen view"
+                title={c.nav.pureSenior}
               >
-                <Eye size={13} /> Pure Senior
+                <Eye size={13} /> {c.nav.pureSenior}
               </button>
               <button
                 type="button"
