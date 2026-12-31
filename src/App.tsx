@@ -25,9 +25,15 @@ import {
 import {
   BHASHINI_LANG_CODES,
   DEFAULT_BHASHINI_CONFIG,
-  runBhashiniPipeline,
-  speakCalmly
+  runBhashiniPipeline
 } from './lib/bhashini';
+import {
+  onVoiceStateChange,
+  playNaturalVoice,
+  resolveClipForLang,
+  stopNaturalVoice,
+  type VoiceClipId
+} from './lib/voicePlayer';
 import { classifyVoiceIntent } from './lib/intent';
 import {
   enforceTicketPrivacy,
@@ -91,9 +97,12 @@ export function App() {
 
   // Voice Interaction State
   const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [lastTranscript, setLastTranscript] = useState('');
   const [pendingIntent, setPendingIntent] = useState<IntentResult | null>(null);
+  const [lastIntent, setLastIntent] = useState<IntentResult | null>(null);
   const [voiceReply, setVoiceReply] = useState('');
+  const [lastClipId, setLastClipId] = useState<VoiceClipId | undefined>('en_greeting');
   const [grievanceDraft, setGrievanceDraft] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -104,7 +113,12 @@ export function App() {
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3800);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3600);
+  }, []);
+
+  useEffect(() => {
+    onVoiceStateChange(setIsSpeaking);
+    return () => stopNaturalVoice();
   }, []);
 
   useEffect(() => {
@@ -128,7 +142,9 @@ export function App() {
       )
     );
     const spoken = COPY[lang].checkinDone;
-    speakCalmly(spoken, lang);
+    const clip = resolveClipForLang(lang, 'checkin');
+    setLastClipId(clip);
+    playNaturalVoice(clip, spoken, lang);
     showToast(spoken);
   }, [lang, showToast]);
 
@@ -167,7 +183,9 @@ export function App() {
         ...prev
       ]);
       const msg = `${COPY[lang].sosActiveBanner} (${id})`;
-      speakCalmly(msg, lang);
+      const clip = resolveClipForLang(lang, 'sos');
+      setLastClipId(clip);
+      playNaturalVoice(clip, msg, lang);
       showToast(msg);
       setScreen('sos');
     },
@@ -221,7 +239,11 @@ export function App() {
       const msg = enforced.confidential
         ? `Confidential report ${enforced.id} sealed (hidden from family).`
         : `Complaint ${enforced.id} registered with Elderline ref ${enforced.elderlineRef}.`;
-      speakCalmly(msg, lang);
+      const clip = enforced.confidential
+        ? resolveClipForLang(lang, 'confidential')
+        : ('en_grievance_draft' as VoiceClipId);
+      setLastClipId(clip);
+      playNaturalVoice(clip, msg, lang);
       showToast(msg);
     },
     [lang, primarySenior, showToast, tickets.length]
@@ -245,9 +267,13 @@ export function App() {
         createdAt: 'Just now'
       };
       setServiceRequests((prev) => [req, ...prev]);
+      const clip: VoiceClipId =
+        type === 'Doctor Home Visit' ? resolveClipForLang(lang, 'doctor') : 'en_volunteer';
+      setLastClipId(clip);
+      playNaturalVoice(clip, `${type} scheduled`, lang);
       showToast(`${type} scheduled (${req.id})`);
     },
-    [primarySenior, serviceRequests.length, showToast]
+    [lang, primarySenior, serviceRequests.length, showToast]
   );
 
   const processUtterance = useCallback(
@@ -263,8 +289,11 @@ export function App() {
       });
 
       setTraces((prev) => [pipeline.trace, ...prev]);
+      setLastIntent(intentRes);
       setVoiceReply(intentRes.spokenResponse);
-      speakCalmly(intentRes.spokenResponse, activeLang);
+      const clip = intentRes.voiceClipId as VoiceClipId | undefined;
+      setLastClipId(clip);
+      playNaturalVoice(clip, intentRes.spokenResponse, activeLang);
 
       if (screen === 'grievance') {
         setGrievanceDraft(spokenText);
@@ -274,7 +303,16 @@ export function App() {
       if (!intentRes.requiresConfirmation) {
         setPendingIntent(null);
         if (intentRes.intent === 'checkin') {
-          handleDailyCheckIn();
+          const timeStr = new Date().toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          });
+          setSeniors((prev) =>
+            prev.map((s, idx) =>
+              idx === 0 ? { ...s, checkInStatus: 'ok', lastCheckInAt: `Today, ${timeStr}` } : s
+            )
+          );
         } else if (intentRes.targetScreen && intentRes.targetScreen !== 'home') {
           setScreen(intentRes.targetScreen);
         }
@@ -282,19 +320,19 @@ export function App() {
         setPendingIntent(intentRes);
       }
     },
-    [bhashiniConfig, handleDailyCheckIn, lang, screen]
+    [bhashiniConfig, lang, screen]
   );
 
   const startVoiceCapture = useCallback(() => {
+    stopNaturalVoice();
     const win = window as unknown as {
       SpeechRecognition?: SpeechRecognitionCtor;
       webkitSpeechRecognition?: SpeechRecognitionCtor;
     };
     const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!Rec) {
-      // Graceful fallback for browsers without Web Speech API
       const fallbackPhrase = COPY[lang].samplePrompts[0].text;
-      showToast('Microphone API unavailable here - demonstrating voice command with sample phrase.');
+      showToast('Microphone API unavailable here - playing natural voice sample.');
       void processUtterance(fallbackPhrase, lang);
       return;
     }
@@ -313,7 +351,7 @@ export function App() {
       };
       rec.onerror = () => {
         setIsListening(false);
-        showToast('Could not hear microphone clearly. Tap any spoken phrase below or retry.');
+        showToast('Could not hear clearly. Tap any spoken phrase below or type to ask.');
       };
       rec.onend = () => setIsListening(false);
       recognitionRef.current = rec;
@@ -346,7 +384,10 @@ export function App() {
     } else if (pendingIntent.intent === 'healthcare') {
       handleCreateServiceRequest('Doctor Home Visit', lastTranscript, 'Tomorrow, 10:30 AM');
       setScreen('services');
-    } else if (pendingIntent.intent === 'volunteer') {
+    } else if (
+      pendingIntent.intent === 'volunteer' ||
+      pendingIntent.intent === 'wellbeing_comfort'
+    ) {
       handleCreateServiceRequest('Verified Volunteer', lastTranscript, 'Tomorrow, 11:00 AM');
       setScreen('services');
     }
@@ -366,7 +407,18 @@ export function App() {
     return removed;
   }, [consent.locationRetentionHours, locationPings]);
 
+  const handleToggleReminder = useCallback(
+    (id: string) => {
+      setReminders((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, taken: !r.taken } : r))
+      );
+      showToast('Reminder status updated.');
+    },
+    [showToast]
+  );
+
   const handleResetDemo = () => {
+    stopNaturalVoice();
     setSeniors(GOA_SENIOR_ROSTER);
     setConsent(INITIAL_CONSENT);
     setReminders(INITIAL_REMINDERS);
@@ -376,6 +428,7 @@ export function App() {
     setServiceRequests(INITIAL_SERVICE_REQUESTS);
     setLocationPings(INITIAL_LOCATION_PINGS);
     setPendingIntent(null);
+    setLastIntent(null);
     setVoiceReply('');
     setLastTranscript('');
     setScreen('home');
@@ -387,7 +440,7 @@ export function App() {
 
   return (
     <div className="app-root">
-      {/* Evaluator / Multi-Role Top Switcher (Hides cleanly in Senior Kiosk Mode) */}
+      {/* Slim Civic Role Switcher */}
       {!kioskMode && (
         <header className="role-bar" aria-label="Role Switcher">
           <div className="role-bar-inner">
@@ -402,7 +455,7 @@ export function App() {
                 onClick={() => setRole('senior')}
                 data-testid="role-tab-senior"
               >
-                <Mic size={15} /> Senior App
+                <Mic size={14} /> Senior App
               </button>
               <button
                 type="button"
@@ -410,7 +463,7 @@ export function App() {
                 onClick={() => setRole('officer')}
                 data-testid="role-tab-officer"
               >
-                <Shield size={15} /> Beat Officer
+                <Shield size={14} /> Beat Officer
               </button>
               <button
                 type="button"
@@ -418,7 +471,7 @@ export function App() {
                 onClick={() => setRole('control')}
                 data-testid="role-tab-control"
               >
-                <Activity size={15} /> State Control Room
+                <Activity size={14} /> State Control
               </button>
               <button
                 type="button"
@@ -426,7 +479,7 @@ export function App() {
                 onClick={() => setRole('bhashini')}
                 data-testid="role-tab-bhashini"
               >
-                <Cpu size={15} /> BHASHINI API
+                <Cpu size={14} /> BHASHINI API
               </button>
               <button
                 type="button"
@@ -435,9 +488,9 @@ export function App() {
                   setRole('senior');
                   setKioskMode(true);
                 }}
-                title="Hide evaluator bar to view pure Senior Citizen screen"
+                title="Hide role switcher for pure Senior Citizen view"
               >
-                <Eye size={15} /> Senior-Only View
+                <Eye size={14} /> Pure Senior View
               </button>
               <button
                 type="button"
@@ -445,7 +498,7 @@ export function App() {
                 onClick={handleResetDemo}
                 title="Reset demo data"
               >
-                <RotateCcw size={15} />
+                <RotateCcw size={14} />
               </button>
             </div>
           </div>
@@ -453,14 +506,14 @@ export function App() {
       )}
 
       {kioskMode && (
-        <div style={{ textAlign: 'right', padding: '6px 14px 0', maxWidth: 680, margin: '0 auto', width: '100%' }}>
+        <div style={{ textAlign: 'right', padding: '8px 16px 0', maxWidth: 720, margin: '0 auto', width: '100%' }}>
           <button
             type="button"
             className="pill-btn"
-            style={{ minHeight: 36, fontSize: '0.78rem', padding: '4px 10px' }}
+            style={{ minHeight: 38, fontSize: '0.78rem', padding: '4px 12px' }}
             onClick={() => setKioskMode(false)}
           >
-            Exit Senior-Only View
+            Show Civic Switcher
           </button>
         </div>
       )}
@@ -472,7 +525,7 @@ export function App() {
             <div className="senior-top-row">
               <div className="brand-lockup">
                 <div className="brand-mark" aria-hidden="true">
-                  <Mic size={24} />
+                  <Mic size={22} />
                 </div>
                 <div>
                   <h1 className="brand-title">{c.appName}</h1>
@@ -484,12 +537,14 @@ export function App() {
                 <button
                   type="button"
                   className="pill-btn"
-                  onClick={() =>
-                    speakCalmly(`${c.greeting}. ${c.micSub}. ${c.checkinTitle}.`, lang)
-                  }
+                  onClick={() => {
+                    const clip = resolveClipForLang(lang, 'greeting');
+                    setLastClipId(clip);
+                    playNaturalVoice(clip, `${c.greeting}. ${c.micSub}`, lang);
+                  }}
                   aria-label={c.listenPage}
                 >
-                  <Volume2 size={18} /> {c.listenPage}
+                  <Volume2 size={17} /> {c.listenPage}
                 </button>
                 <button
                   type="button"
@@ -502,7 +557,7 @@ export function App() {
                   aria-label="Increase text size"
                   data-testid="font-scale-btn"
                 >
-                  <Type size={18} />
+                  <Type size={17} />
                   {fontScale === 'normal' ? 'A+' : fontScale === 'large' ? 'A++' : 'A'}
                 </button>
                 <button
@@ -512,7 +567,7 @@ export function App() {
                   aria-label="Toggle high contrast mode"
                   data-testid="contrast-toggle-btn"
                 >
-                  <Contrast size={18} />
+                  <Contrast size={17} />
                 </button>
                 {screen !== 'sos' && (
                   <button
@@ -521,7 +576,7 @@ export function App() {
                     onClick={() => setScreen('sos')}
                     data-testid="top-sos-pill"
                   >
-                    <ShieldAlert size={18} /> SOS
+                    <ShieldAlert size={17} /> SOS
                   </button>
                 )}
               </div>
@@ -536,7 +591,9 @@ export function App() {
                   className={`lang-btn ${lang === code ? 'active' : ''}`}
                   onClick={() => {
                     setLang(code);
-                    speakCalmly(COPY[code].greeting, code);
+                    const clip = resolveClipForLang(code, 'greeting');
+                    setLastClipId(clip);
+                    playNaturalVoice(clip, COPY[code].greeting, code);
                   }}
                   aria-pressed={lang === code}
                   data-testid={`lang-btn-${code}`}
@@ -551,21 +608,28 @@ export function App() {
             <SeniorHome
               lang={lang}
               senior={primarySenior}
+              consent={consent}
+              reminders={reminders}
               isListening={isListening}
+              isSpeaking={isSpeaking}
               lastTranscript={lastTranscript}
               pendingIntent={pendingIntent}
+              lastIntent={lastIntent}
               voiceReply={voiceReply}
               onStartVoice={startVoiceCapture}
               onStopVoice={stopVoiceCapture}
+              onStopSpeaking={stopNaturalVoice}
               onSamplePhrase={(text) => void processUtterance(text, lang)}
               onConfirmIntent={handleConfirmPendingIntent}
               onCancelIntent={() => {
+                stopNaturalVoice();
                 setPendingIntent(null);
                 setVoiceReply('');
               }}
               onDailyCheckIn={handleDailyCheckIn}
+              onToggleReminder={handleToggleReminder}
               onNavigate={setScreen}
-              onSpeakText={(t) => speakCalmly(t, lang)}
+              onReplayVoice={() => playNaturalVoice(lastClipId, voiceReply, lang)}
             />
           )}
 
@@ -590,7 +654,13 @@ export function App() {
               serviceRequests={serviceRequests}
               onBack={() => setScreen('home')}
               onCreateServiceRequest={handleCreateServiceRequest}
-              onSpeakText={(t) => speakCalmly(t, lang)}
+              onSpeakText={(t) =>
+                playNaturalVoice(
+                  t.includes('Senior Citizen ID') ? 'en_id_card' : undefined,
+                  t,
+                  lang
+                )
+              }
             />
           )}
 
@@ -604,7 +674,7 @@ export function App() {
               onStartVoice={startVoiceCapture}
               onBack={() => setScreen('home')}
               onSubmitGrievance={handleCreateGrievance}
-              onSpeakText={(t) => speakCalmly(t, lang)}
+              onSpeakText={(t) => playNaturalVoice(undefined, t, lang)}
             />
           )}
 
@@ -615,14 +685,10 @@ export function App() {
               consent={consent}
               locationPings={locationPings}
               onBack={() => setScreen('home')}
-              onToggleReminder={(id) =>
-                setReminders((prev) =>
-                  prev.map((r) => (r.id === id ? { ...r, taken: !r.taken } : r))
-                )
-              }
+              onToggleReminder={handleToggleReminder}
               onUpdateConsent={setConsent}
               onPruneLocations={handlePruneLocations}
-              onSpeakText={(t) => speakCalmly(t, lang)}
+              onSpeakText={(t) => playNaturalVoice(undefined, t, lang)}
             />
           )}
         </main>

@@ -5,6 +5,9 @@ export type AppRole = 'senior' | 'officer' | 'control' | 'bhashini';
 export type SeniorScreen = 'home' | 'sos' | 'services' | 'grievance' | 'care';
 
 export type IntentKind =
+  | 'greeting'
+  | 'wellbeing_comfort'
+  | 'gratitude'
   | 'sos'
   | 'confidential_protection'
   | 'checkin'
@@ -167,9 +170,11 @@ export interface IntentResult {
   confidence: number;
   normalizedEnglish: string;
   spokenResponse: string;
+  voiceClipId?: string;
   requiresConfirmation: boolean;
   department?: string;
   category?: GrievanceTicket['category'];
   confidential?: boolean;
   targetScreen?: SeniorScreen;
+  quickSuggestions?: { label: string; utterance: string }[];
 }

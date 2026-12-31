@@ -9,6 +9,7 @@ interface IntentRule {
   category?: IntentResult['category'];
   confidential?: boolean;
   targetScreen?: IntentResult['targetScreen'];
+  clipKey?: 'greeting' | 'checkin' | 'pension' | 'doctor' | 'confidential' | 'sos';
   responses: Record<LangCode, string>;
 }
 
@@ -27,11 +28,12 @@ const RULES: IntentRule[] = [
     category: 'Abuse / Abandonment / Fraud',
     confidential: true,
     targetScreen: 'sos',
+    clipKey: 'confidential',
     responses: {
-      en: 'You are safe here. I will file a strictly confidential protection report directly to Elderline 14567 and the Maintenance Tribunal. No family member will be notified or able to see it. Please confirm to submit.',
-      hi: 'आप सुरक्षित हैं। मैं आपकी गोपनीय शिकायत सीधे एल्डरलाइन 14567 और मेंटेनेंस ट्रिब्यूनल को भेज रहा हूँ। परिवार के किसी सदस्य को इसकी जानकारी नहीं मिलेगी। भेजने के लिए पुष्टि करें।',
-      mr: 'तुम्ही सुरक्षित आहात. मी तुमची गोपनीय तक्रार थेट एल्डरलाइन 14567 आणि देखभाल न्यायाधिकरणाकडे पाठवत आहे. कुटुंबातील कोणालाही ही माहिती दिसणार नाही. पाठवण्यासाठी होय दाबा.',
-      kok: 'तुमी सुरक्षीत आसात. हांव तुमची गुप्त कागाळ थेट एल्डरलायन 14567 आनी मेंटेनन्स ट्रायब्युनलाकडे धाडटां. घरच्यांक कोणांकच हें कळचें ना. धाडपाक होय दाबचें.'
+      en: 'You are safe here. This private report goes only to Elderline 14567 and the Maintenance Tribunal. Family contacts cannot see it. Tap Yes to send.',
+      hi: 'आप सुरक्षित हैं। यह गोपनीय शिकायत सीधे एल्डरलाइन 14567 और ट्रिब्यूनल को जाएगी। परिवार को नहीं दिखेगी। भेजने के लिए हाँ दबाएँ।',
+      mr: 'तुम्ही सुरक्षित आहात. ही गोपनीय तक्रार थेट एल्डरलाइन 14567 कडे जाईल. कुटुंबाला दिसणार नाही. पाठवण्यासाठी होय दाबा.',
+      kok: 'तुमी सुरक्षीत आसात. ही गुप्त कागाळ थेट एल्डरलायन 14567 कडे वतली. घरच्यांक हें कळचें ना. धाडपाक होय दाबचें.'
     }
   },
   {
@@ -47,28 +49,30 @@ const RULES: IntentRule[] = [
     department: 'Goa Police Beat Officer & Dial 112 / 108',
     category: 'Police & Safety',
     targetScreen: 'sos',
+    clipKey: 'sos',
     responses: {
-      en: 'Emergency help is ready. I will alert your Goa Police Beat Officer and Dial 112 right now, respecting your location consent. Tap Confirm SOS or call 112 immediately.',
-      hi: 'आपातकालीन मदद तैयार है। मैं अभी आपके बीट ऑफिसर और डायल 112 को सूचना भेज रहा हूँ। तुरंत मदद के लिए पुष्टि करें या 112 पर कॉल करें।',
-      mr: 'आणीबाणीची मदत तयार आहे. मी आताच तुमच्या बीट ऑफिसर आणि डायल 112 ला संदेश पाठवत आहे. कृपया पुष्टी करा किंवा थेट 112 वर कॉल करा.',
-      kok: 'आकस्मिक मदत तयार आसा. हांव आतांच तुमच्या बीट ऑफिसरांक आनी डायल 112 क कळयतां. कृपया होय दाबचें वा 112 क फोन करचो.'
+      en: 'Emergency help is ready. I will alert Goa Police Beat Officer Sandeep Dessai and Dial 112 right now, respecting your privacy choices. Tap Confirm to send.',
+      hi: 'आपातकालीन मदद तैयार है। मैं अभी आपके बीट ऑफिसर और डायल 112 को सूचना भेज रहा हूँ। कृपया पुष्टि करें।',
+      mr: 'आणीबाणीची मदत तयार आहे. मी आताच तुमच्या बीट ऑफिसर आणि डायल 112 ला कळवत आहे. कृपया होय दाबा.',
+      kok: 'आकस्मिक मदत तयार आसा. बीट ऑफिसरांक आनी 112 क कळयतां. कृपया होय दाबचें.'
     }
   },
   {
     intent: 'checkin',
     patterns: [
-      /\b(i am fine|i am okay|doing well|all good|check in|checkin|safe today|namaskar|hello)\b/i,
-      /(मैं ठीक हूँ|सब ठीक|ठीक हूँ|चेक इन|नमस्कार|अच्छा हूँ|अच्छी हूँ)/,
+      /\b(i am fine|i am okay|i'm fine|im fine|i'm okay|doing well|all good|check in|checkin|safe today|feeling good|doing great)\b/i,
+      /(मैं ठीक हूँ|सब ठीक|ठीक हूँ|चेक इन|अच्छा हूँ|अच्छी हूँ)/,
       /(मी बरा आहे|मी बरी आहे|सर्व ठीक|चेक इन)/,
-      /(हांव बरो आसां|हांव बरी आसां|सगळें बरें|देव बरें करूं)/
+      /(हांव बरो आसां|हांव बरी आसां|सगळें बरें)/
     ],
     normalizedPrefix: 'Daily senior well-being check-in confirmation: ',
     requiresConfirmation: false,
     targetScreen: 'home',
+    clipKey: 'checkin',
     responses: {
-      en: 'Glad to hear you are well today! Your daily check-in has been recorded and your escalation timer is reset for 24 hours.',
-      hi: 'यह सुनकर बहुत अच्छा लगा कि आप आज ठीक हैं। आपका दैनिक चेक-इन दर्ज कर लिया गया है।',
-      mr: 'तुम्ही आज बरे आहात हे ऐकून खूप आनंद झाला. तुमचे आजचे चेक-इन नोंदवले गेले आहे.',
+      en: 'So glad you are well today, Lakshmi ji! Your daily check-in is saved and your beat officer knows you are safe.',
+      hi: 'आप आज ठीक हैं, सुनकर बहुत अच्छा लगा। आपका दैनिक चेक-इन दर्ज हो गया है।',
+      mr: 'तुम्ही आज बरे आहात हे ऐकून खूप आनंद झाला. तुमचे आजचे चेक-इन नोंदवले गेले.',
       kok: 'तुमी आयज बरे आसात हें आयकून खूब बरें दिसलें. तुमचें आयचें चेक-इन नोंद जालें.'
     }
   },
@@ -85,19 +89,20 @@ const RULES: IntentRule[] = [
     department: 'Directorate of Social Welfare (DSSS)',
     category: 'Pension & DSSS',
     targetScreen: 'services',
+    clipKey: 'pension',
     responses: {
-      en: 'Opening your Dayanand Social Security Scheme (DSSS) pension and entitlement details. Your Rs 2,000 monthly pension is active, and I can also help file a delayed-credit complaint or book Life Certificate assistance.',
-      hi: 'आपकी दयानंद सामाजिक सुरक्षा योजना (DSSS) पेंशन और योजनाओं की जानकारी खोल रहा हूँ। आपकी ₹2,000 मासिक पेंशन सक्रिय है। यदि पैसे नहीं आए हैं, तो हम अभी शिकायत दर्ज कर सकते हैं।',
-      mr: 'तुमची दयानंद सामाजिक सुरक्षा योजना (DSSS) पेन्शन आणि सवलतींची माहिती उघडत आहे. तुमची ₹2,000 मासिक पेन्शन सुरू आहे. तक्रार नोंदवायची असल्यास मला सांगा.',
-      kok: 'तुमची दयानंद सामाजिक सुरक्षा येवजण (DSSS) पेन्शन आनी सवलतींची म्हायती उगडटां. तुमची ₹2,000 म्हयन्याची पेन्शन सुरू आसा. पयशे येवक ना जाल्यार कागाळ नोंद करूं येता.'
+      en: 'Opening your Dayanand Social Security Scheme (DSSS) pension and entitlements. Your Rs 2,000 monthly pension is active and your 50% KTC bus pass is ready.',
+      hi: 'आपकी दयानंद सामाजिक सुरक्षा योजना (DSSS) पेंशन और योजनाओं की जानकारी खोल रहा हूँ। आपकी ₹2,000 मासिक पेंशन सक्रिय है।',
+      mr: 'तुमची दयानंद सामाजिक सुरक्षा योजना (DSSS) पेन्शन आणि सवलतींची माहिती उघडत आहे. तुमची ₹2,000 मासिक पेन्शन सुरू आहे.',
+      kok: 'तुमची दयानंद सामाजिक सुरक्षा येवजण (DSSS) पेन्शन आनी सवलतींची म्हायती उगडटां. तुमची ₹2,000 म्हयन्याची पेन्शन सुरू आसा.'
     }
   },
   {
     intent: 'healthcare',
     patterns: [
-      /\b(doctor|medicine|medicines|tablet|clinic|phc|hospital|home visit|fever|bp|sugar|health|nurse|prescription)\b/i,
-      /(डॉक्टर|दवाई|दवा|अस्पताल|बुखार|बीपी|शुगर|स्वास्थ्य|घर पर डॉक्टर)/,
-      /(डॉक्टर|औषध|दवाखाना|ताप|तपासणी|आरोग्य|घरी डॉक्टर)/,
+      /\b(doctor|medicine|medicines|tablet|clinic|phc|hospital|home visit|fever|bp|sugar|health|nurse|prescription|not feeling well|unwell|headache)\b/i,
+      /(डॉक्टर|दवाई|दवा|अस्पताल|बुखार|बीपी|शुगर|स्वास्थ्य|घर पर डॉक्टर|तबीयत)/,
+      /(डॉक्टर|औषध|दवाखाना|ताप|तपासणी|आरोग्य|घरी डॉक्टर|बरे वाटत नाही)/,
       /(दॉतोर|वखद|हॉस्पिटल|जोर|तपासणी|घरांत दॉतोर)/
     ],
     normalizedPrefix: 'Home healthcare or medicine support request: ',
@@ -105,20 +110,21 @@ const RULES: IntentRule[] = [
     department: 'Directorate of Health Services & 108 Referral',
     category: 'Healthcare',
     targetScreen: 'services',
+    clipKey: 'doctor',
     responses: {
-      en: 'I can request a Goa PHC doctor home visit or medicine refill assistance right now. Please tap Confirm to schedule, or tap 108 if you need an ambulance urgently.',
-      hi: 'मैं आपके घर पर पीएचसी डॉक्टर विजिट या दवाई पहुँचाने का अनुरोध अभी भेज सकता हूँ। कृपया पुष्टि करें, या तुरंत एम्बुलेंस के लिए 108 दबाएँ।',
-      mr: 'मी तुमच्या घरी डॉक्टर भेट किंवा औषध पोहोचवण्याची विनंती आताच पाठवू शकतो. कृपया पुष्टी करा, किंवा तातडीच्या अ‍ॅम्ब्युलन्ससाठी 108 दाबा.',
-      kok: 'हांव तुमच्या घरांत दॉतोर भेट वा वखद हाडपाची विनंती आतांच धाडूं शकतां. कृपया होय दाबचें, वा तातडीक एम्ब्युलन्साक 108 दाबचें.'
+      en: 'I can book a home visit from a Panaji health centre doctor for you right now. Tap Yes to confirm, or call 108 if it is urgent.',
+      hi: 'घर पर डॉक्टर की जांच और दवाई पहुँचाने का अनुरोध तैयार है। कृपया हाँ दबाएँ, या तुरंत एम्बुलेंस के लिए 108 दबाएँ।',
+      mr: 'घरी डॉक्टर भेट आणि औषधाची विनंती तयार आहे. कृपया होय दाबा, किंवा तातडीसाठी 108 दाबा.',
+      kok: 'घरांत दॉतोर भेट आनी वखद हाडपाची विनंती तयार आसा. कृपया होय दाबचें.'
     }
   },
   {
     intent: 'volunteer',
     patterns: [
-      /\b(volunteer|companion|lonely|talk|bank work|form|help with form|visit me|goa online|seva|escort)\b/i,
-      /(स्वयंसेवक|अकेला|अकेली|बैंक का काम|फॉर्म भरना|साथी|मदद चाहिए|ई-सेवा)/,
-      /(स्वयंसेवक|बँकेचे काम|फॉर्म भरायचा|सोबती|मदतनीस|एकटेपणा)/,
-      /(स्वयंसेवक|बँकेचें काम|फॉर्म भरपाक|वांगडी|मदत जाय)/
+      /\b(volunteer|companion|bank work|form|help with form|visit me|goa online|seva|escort)\b/i,
+      /(स्वयंसेवक|बैंक का काम|फॉर्म भरना|साथी|ई-सेवा)/,
+      /(स्वयंसेवक|बँकेचे काम|फॉर्म भरायचा|सोबती|मदतनीस)/,
+      /(स्वयंसेवक|बँकेचें काम|फॉर्म भरपाक|वांगडी)/
     ],
     normalizedPrefix: 'Verified community volunteer assistance request: ',
     requiresConfirmation: true,
@@ -126,10 +132,30 @@ const RULES: IntentRule[] = [
     category: 'Civic & Utility',
     targetScreen: 'services',
     responses: {
-      en: 'I will connect you with a verified local volunteer for companionship, banking help, or government forms. Please confirm to schedule a visit.',
-      hi: 'मैं बैंकिंग, सरकारी फॉर्म या साथ के लिए एक सत्यापित स्थानीय स्वयंसेवक की विजिट बुक कर रहा हूँ। समय तय करने के लिए पुष्टि करें।',
-      mr: 'बँकेचे काम, सरकारी फॉर्म किंवा सोबतीसाठी मी सत्यापित स्वयंसेवकाची भेट बुक करत आहे. कृपया पुष्टी करा.',
-      kok: 'बँकेचें काम, सरकारी फॉर्म वा वांगडाखातीर हांव सत्यापित स्वयंसेवकाची भेट बुक करतां. कृपया होय दाबचें.'
+      en: 'I can send a verified local volunteer for banking, government forms, or companionship. Tap Yes to schedule.',
+      hi: 'बैंकिंग, सरकारी फॉर्म या साथ के लिए एक सत्यापित स्थानीय स्वयंसेवक की विजिट बुक करने के लिए हाँ दबाएँ।',
+      mr: 'बँकेचे काम, सरकारी फॉर्म किंवा सोबतीसाठी सत्यापित स्वयंसेवकाची भेट बुक करण्यासाठी होय दाबा.',
+      kok: 'बँकेचें काम, सरकारी फॉर्म वा वांगडाखातीर सत्यापित स्वयंसेवकाची भेट बुक करपाक होय दाबचें.'
+    }
+  },
+  {
+    intent: 'wellbeing_comfort',
+    patterns: [
+      /\b(lonely|alone|bored|sad|miss my|nobody to talk|tired|anxious|worried|talk to me)\b/i,
+      /(अकेला|अकेली|उदास|बात करनी है|चिंता)/,
+      /(एकटेपणा|उदास|बोलायचे आहे|काळजी)/,
+      /(एकटो|उदास|उलोवपाक जाय)/
+    ],
+    normalizedPrefix: 'Senior companionship & emotional well-being check: ',
+    requiresConfirmation: true,
+    department: 'Verified Companion Volunteer & Elderline 14567',
+    category: 'Civic & Utility',
+    targetScreen: 'services',
+    responses: {
+      en: 'I am right here with you, Lakshmi ji. You are never alone. Would you like a friendly visit from a verified companion volunteer?',
+      hi: 'मैं यहीं आपके साथ हूँ, लक्ष्मी जी। क्या मैं किसी सत्यापित स्थानीय साथी स्वयंसेवक की मित्रवत भेंट तय करूँ?',
+      mr: 'मी इथेच तुमच्या सोबत आहे, लक्ष्मी ताई. मी सत्यापित सोबती स्वयंसेवकाची भेट ठरवू का?',
+      kok: 'हांव हांगाच तुमच्या वांगडा आसां, लक्ष्मी बाय. सत्यापित वांगडी स्वयंसेवकाची भेट थारावं काय?'
     }
   },
   {
@@ -144,10 +170,10 @@ const RULES: IntentRule[] = [
     requiresConfirmation: false,
     targetScreen: 'services',
     responses: {
-      en: 'Showing your Digital Senior Citizen Identity Card with your DSSS number, KTC bus concession status, blood group, and emergency numbers.',
-      hi: 'आपका डिजिटल वरिष्ठ नागरिक पहचान पत्र खोल रहा हूँ जिसमें आपका DSSS नंबर, बस छूट और आपातकालीन संपर्क हैं।',
-      mr: 'तुमचे डिजिटल ज्येष्ठ नागरिक ओळखपत्र उघडत आहे ज्यात DSSS क्रमांक, बस सवलत आणि आपत्कालीन क्रमांक आहेत.',
-      kok: 'तुमचें डिजिटल ज्येष्ठ नागरीक वळेखपत्र उगडटां जातूंत DSSS क्रमांक, बस सवलत आनी आकस्मिक नंबर आसात.'
+      en: 'Here is your Digital Senior ID. Your Rs 2,000 DSSS pension is active, and your 50% KTC bus pass is ready.',
+      hi: 'आपका डिजिटल वरिष्ठ नागरिक पहचान पत्र खोल रहा हूँ। आपकी ₹2,000 DSSS पेंशन और 50% KTC बस छूट सक्रिय है।',
+      mr: 'तुमचे डिजिटल ज्येष्ठ नागरिक ओळखपत्र उघडत आहे. तुमची ₹2,000 DSSS पेन्शन आणि 50% KTC बस सवलत तयार आहे.',
+      kok: 'तुमचें डिजिटल ज्येष्ठ नागरीक वळेखपत्र उगडटां. तुमची ₹2,000 DSSS पेन्शन आनी 50% KTC बस पास तयार आसा.'
     }
   },
   {
@@ -162,7 +188,7 @@ const RULES: IntentRule[] = [
     requiresConfirmation: false,
     targetScreen: 'care',
     responses: {
-      en: 'Opening your daily medicine reminders and privacy controls. You can tap any reminder to mark it taken.',
+      en: 'Opening your daily medicine reminders and privacy controls. Tap any reminder to mark it taken.',
       hi: 'आपकी दैनिक दवाई की यादें और गोपनीयता सेटिंग खोल रहा हूँ।',
       mr: 'तुमच्या दैनंदिन औषधांच्या आठवणी आणि गोपनीयता सेटिंग उघडत आहे.',
       kok: 'तुमच्यो दीसपट्ट्यो वखदांच्यो यादी आनी गुप्तताय सेटिंग उगडटां.'
@@ -182,10 +208,47 @@ const RULES: IntentRule[] = [
     category: 'Civic & Utility',
     targetScreen: 'grievance',
     responses: {
-      en: 'I have understood your grievance and prepared a unified complaint ticket linked to Elderline 14567. Please review and tap Confirm to submit and receive your tracking number.',
-      hi: 'मैंने आपकी शिकायत समझ ली है और एल्डरलाइन 14567 से जुड़ा टिकट तैयार किया है। कृपया जांचें और दर्ज करने के लिए पुष्टि करें।',
-      mr: 'मला तुमची तक्रार समजली आहे आणि एल्डरलाइन 14567 शी जोडलेली तक्रार तयार केली आहे. कृपया तपासा आणि नोंदवण्यासाठी पुष्टी करा.',
-      kok: 'म्हाका तुमची कागाळ समजली आनी एल्डरलायन 14567 कडे जोडिल्ली कागाळ तयार केल्या. कृपया तपासचें आनी नोंद करपाक होय दाबचें.'
+      en: 'I have prepared your request for Elderline 14567. Tap Yes to submit and receive your tracking number.',
+      hi: 'मैंने आपकी शिकायत एल्डरलाइन 14567 के लिए तैयार कर ली है। दर्ज करने के लिए हाँ दबाएँ।',
+      mr: 'तुमची तक्रार एल्डरलाइन 14567 साठी तयार केली आहे. नोंदवण्यासाठी होय दाबा.',
+      kok: 'तुमची कागाळ एल्डरलायन 14567 खातीर तयार केल्या. नोंद करपाक होय दाबचें.'
+    }
+  },
+  {
+    intent: 'gratitude',
+    patterns: [
+      /\b(thank you|thanks|thank u|bye|goodbye|good night|see you|take care)\b/i,
+      /(धन्यवाद|शुक्रिया|थैंक यू|शुभ रात्रि|नमस्ते फिर मिलेंगे)/,
+      /(धन्यवाद|आभारी आहे|शुभ रात्री)/,
+      /(देव बरें करूं धन्यवाद|बरें रात)/
+    ],
+    normalizedPrefix: 'Polite gratitude / closing conversation: ',
+    requiresConfirmation: false,
+    targetScreen: 'home',
+    responses: {
+      en: 'Always here for you, Lakshmi ji. Take good care of yourself, and speak to me anytime.',
+      hi: 'मैं हमेशा आपके साथ हूँ, लक्ष्मी जी। अपना ख्याल रखिए और कभी भी बात कीजिए।',
+      mr: 'मी नेहमीच तुमच्या सोबत आहे, लक्ष्मी ताई. स्वतःची काळजी घ्या आणि कधीही बोला.',
+      kok: 'हांव सदांच तुमच्या वांगडा आसां, लक्ष्मी बाय. तुमची काळजी घेयात आनी केन्नाय उलयात.'
+    }
+  },
+  {
+    intent: 'greeting',
+    patterns: [
+      /\b(hi|hey|hello|good morning|good afternoon|good evening|namaskar|namaste|how are you|what can you do|who are you|sangath)\b/i,
+      /(नमस्कार|नमस्ते|सुप्रभात|शुभ प्रभात|कैसे हो|क्या हाल|हेलो|हाय)/,
+      /(नमस्कार|सुप्रभात|कसे आहात|हॅलो|हाय)/,
+      /(देव बरें करूं|कशें आसा|नमस्कार)/
+    ],
+    normalizedPrefix: 'Warm conversational greeting: ',
+    requiresConfirmation: false,
+    targetScreen: 'home',
+    clipKey: 'greeting',
+    responses: {
+      en: 'Namaskar, Lakshmi ji! Lovely to hear your voice. How are you feeling today? You can tell me you are fine, ask about your pension, or book a doctor anytime.',
+      hi: 'नमस्कार, लक्ष्मी जी! आपकी आवाज़ सुनकर बहुत अच्छा लगा। आज आप कैसा महसूस कर रही हैं? आप पेंशन पूछ सकती हैं, डॉक्टर बुला सकती हैं या चेक-इन कर सकती हैं।',
+      mr: 'नमस्कार, लक्ष्मी ताई! तुमचा आवाज ऐकून खूप आनंद झाला. आज तुम्हाला कसे वाटत आहे? पेन्शन, डॉक्टर किंवा चेक-इनसाठी मला सांगा.',
+      kok: 'देव बरें करूं, लक्ष्मी बाय! तुमचो आवाज आयकून खूब बरें दिसलें. आयज तुमकां कशें दिसता? पेन्शन, दॉतोर वा चेक-इन खातीर सांगात.'
     }
   }
 ];
@@ -198,49 +261,122 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
       confidence: 0,
       normalizedEnglish: '',
       requiresConfirmation: false,
+      voiceClipId: `${lang}_greeting`,
       spokenResponse:
         lang === 'hi'
-          ? 'मैं सुन नहीं पाया। कृपया माइक दबाकर धीरे से बोलें, जैसे मेरी पेंशन या मदद चाहिए।'
+          ? 'मैं सुन नहीं पाया। कृपया माइक दबाकर आराम से बोलें, जैसे मेरी पेंशन या आज मैं ठीक हूँ।'
           : lang === 'mr'
-            ? 'मला नीट ऐकू आले नाही. कृपया माइक दाबून हळू बोला, जसे माझी पेन्शन किंवा मदत हवी आहे.'
+            ? 'मला नीट ऐकू आले नाही. कृपया माइक दाबून शांतपणे बोला, जसे माझी पेन्शन किंवा मी बरा आहे.'
             : lang === 'kok'
-              ? 'म्हाका नीट आयकूं येवक ना. कृपया मायक दाबून हळू उलयात, जशें म्हजी पेन्शन वा मदत जाय.'
-              : 'I did not catch that clearly. Please tap the microphone and speak calmly, for example: Check my pension, File a complaint, or I need help.'
+              ? 'म्हाका नीट आयकूं येवक ना. कृपया मायक दाबून शांतपणान उलयात.'
+              : 'I did not catch that clearly. Tap the microphone and speak calmly, for example: Good morning, Check my pension, or I am fine.'
     };
   }
 
   for (const rule of RULES) {
     if (rule.patterns.some((rx) => rx.test(cleaned))) {
-      // Special check: if pension complaint mentions delay/not received, treat as grievance under Pension & DSSS
+      // Special check: delayed pension -> DSSS grievance with confirmation
       if (
         rule.intent === 'pension' &&
         /(not come|not received|pending|delay|stopped|नहीं आई|आली नाही|येवक ना|बंद|अडक)/i.test(cleaned)
       ) {
         return {
           intent: 'grievance',
-          confidence: 0.94,
+          confidence: 0.95,
           normalizedEnglish: `Delayed DSSS Pension grievance: ${cleaned}`,
           requiresConfirmation: true,
           department: 'Directorate of Social Welfare (DSSS)',
           category: 'Pension & DSSS',
           confidential: false,
           targetScreen: 'grievance',
+          voiceClipId: `${lang}_pension`,
           spokenResponse:
             lang === 'hi'
-              ? 'मैंने सुना कि आपकी DSSS पेंशन रुकी हुई है। मैंने समाज कल्याण निदेशालय और एल्डरलाइन 14567 के लिए शिकायत तैयार की है। दर्ज करने के लिए पुष्टि करें।'
+              ? 'आपकी DSSS पेंशन रुकी है। मैंने समाज कल्याण विभाग और एल्डरलाइन 14567 के लिए शिकायत तैयार की है। दर्ज करने के लिए हाँ दबाएँ।'
               : lang === 'mr'
-                ? 'तुमची DSSS पेन्शन अडकली आहे हे मला समजले. मी समाज कल्याण संचालनालय आणि एल्डरलाइन 14567 साठी तक्रार तयार केली आहे. नोंदवण्यासाठी पुष्टी करा.'
+                ? 'तुमची DSSS पेन्शन अडकली आहे. मी एल्डरलाइन 14567 साठी तक्रार तयार केली आहे. नोंदवण्यासाठी होय दाबा.'
                 : lang === 'kok'
-                  ? 'तुमची DSSS पेन्शन अडकल्या हें म्हाका समजलें. हांवें समाज कल्याण संचालनालयाखातीर कागाळ तयार केल्या. नोंद करपाक होय दाबचें.'
-                  : 'I heard that your DSSS pension is delayed. I have drafted a Directorate of Social Welfare grievance linked to Elderline 14567. Tap Confirm to register it now.'
+                  ? 'तुमची DSSS पेन्शन अडकल्या. हांवें समाज कल्याण कागाळ तयार केल्या. धाडपाक होय दाबचें.'
+                  : 'Your DSSS pension is delayed. I prepared a Social Welfare complaint linked to Elderline 14567. Tap Yes to submit.'
         };
       }
 
+      // Time-of-day natural greeting clip & wording in English
+      if (rule.intent === 'greeting') {
+        const lower = cleaned.toLowerCase();
+        let clipId = `${lang}_greeting`;
+        let reply = rule.responses[lang];
+        if (lang === 'en') {
+          if (lower.includes('morning')) {
+            clipId = 'en_good_morning';
+            reply =
+              'Good morning, Lakshmi ji! Lovely to hear you. How are you feeling today? Tell me you are fine, or ask about pension, medicines, or a doctor.';
+          } else if (lower.includes('afternoon')) {
+            clipId = 'en_good_afternoon';
+            reply =
+              'Good afternoon, Lakshmi ji! Hope you are resting well. How can I help you today?';
+          } else if (lower.includes('evening')) {
+            clipId = 'en_good_evening';
+            reply =
+              'Good evening, Lakshmi ji! Hope you had a peaceful day. Tell me if you need anything at all.';
+          }
+        }
+        return {
+          intent: 'greeting',
+          confidence: 0.96,
+          normalizedEnglish: `${rule.normalizedPrefix}${cleaned}`,
+          spokenResponse: reply,
+          voiceClipId: clipId,
+          requiresConfirmation: false,
+          targetScreen: 'home',
+          quickSuggestions:
+            lang === 'kok'
+              ? [
+                  { label: 'हांव बरो आसां', utterance: 'आयज हांव बरो आसां' },
+                  { label: 'पेन्शन तपासात', utterance: 'म्हजी DSSS पेन्शन दोन म्हयन्यां पासून येवक ना' },
+                  { label: 'दॉतोर जाय', utterance: 'म्हाका घरांत दॉतोर भेट आनी वखद जाय' }
+                ]
+              : lang === 'mr'
+                ? [
+                    { label: 'मी बरा आहे', utterance: 'मी आज बरा आहे' },
+                    { label: 'पेन्शन तक्रार', utterance: 'माझी DSSS पेन्शन दोन महिन्यांपासून आली नाही' },
+                    { label: 'घरी डॉक्टर', utterance: 'मला घरी डॉक्टर भेट हवी आहे' }
+                  ]
+                : lang === 'hi'
+                  ? [
+                      { label: 'मैं ठीक हूँ', utterance: 'मैं आज बिल्कुल ठीक हूँ' },
+                      { label: 'पेंशन जांच', utterance: 'मेरी DSSS पेंशन दो महीने से नहीं आई है' },
+                      { label: 'डॉक्टर बुलाएँ', utterance: 'मुझे घर पर डॉक्टर की जांच चाहिए' }
+                    ]
+                  : [
+                      { label: 'I am fine today', utterance: 'I am fine today, check in' },
+                      { label: 'Check my pension', utterance: 'My DSSS pension has not come for two months' },
+                      { label: 'Book home doctor', utterance: 'I need a doctor home visit' }
+                    ]
+        };
+      }
+
+      const clipId =
+        rule.clipKey
+          ? `${lang}_${rule.clipKey}`
+          : rule.intent === 'volunteer'
+            ? 'en_volunteer'
+            : rule.intent === 'wellbeing_comfort'
+              ? 'en_care_comfort'
+              : rule.intent === 'id_card'
+                ? 'en_id_card'
+                : rule.intent === 'gratitude'
+                  ? 'en_thanks'
+                  : rule.intent === 'grievance'
+                    ? 'en_grievance_draft'
+                    : `${lang}_greeting`;
+
       return {
         intent: rule.intent,
-        confidence: 0.93,
+        confidence: 0.94,
         normalizedEnglish: `${rule.normalizedPrefix}${cleaned}`,
         spokenResponse: rule.responses[lang],
+        voiceClipId: clipId,
         requiresConfirmation: rule.requiresConfirmation,
         department: rule.department,
         category: rule.category,
@@ -250,7 +386,7 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
     }
   }
 
-  // Fallback: capture as voice grievance so senior is never stranded at a dead end
+  // Fallback for unrecognized utterances: gentle helpful reply, never jarring
   return {
     intent: 'grievance',
     confidence: 0.72,
@@ -260,6 +396,7 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
     category: 'Civic & Utility',
     confidential: false,
     targetScreen: 'grievance',
+    voiceClipId: 'en_grievance_draft',
     spokenResponse:
       lang === 'hi'
         ? `मैंने सुना: "${cleaned}". क्या मैं इसे एल्डरलाइन 14567 सहायता अनुरोध के रूप में दर्ज करूँ?`
@@ -267,6 +404,6 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
           ? `मी ऐकले: "${cleaned}". मी ही विनंती एल्डरलाइन 14567 मदत केंद्राकडे नोंदवू का?`
           : lang === 'kok'
             ? `हांवें आयकलें: "${cleaned}". हांव ही विनंती एल्डरलायन 14567 कडे नोंद करूं काय?`
-            : `I heard: "${cleaned}". Would you like me to log this with the Elderline 14567 support desk?`
+            : `I heard: "${cleaned}". Would you like me to pass this to the Elderline 14567 support desk?`
   };
 }

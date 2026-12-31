@@ -78,6 +78,23 @@ describe('Multilingual Voice Intent Engine (Konkani, Marathi, Hindi, English)', 
     expect(classifyVoiceIntent('म्हाका घरांत दॉतोर आनी वखद जाय', 'kok').intent).toBe('healthcare');
     expect(classifyVoiceIntent('I need a volunteer for bank work', 'en').intent).toBe('volunteer');
   });
+
+  it('responds warmly to natural greetings, loneliness, and gratitude without creating tickets', () => {
+    const gm = classifyVoiceIntent('Hi good morning', 'en');
+    expect(gm.intent).toBe('greeting');
+    expect(gm.requiresConfirmation).toBe(false);
+    expect(gm.voiceClipId).toBe('en_good_morning');
+    expect(gm.quickSuggestions?.length).toBeGreaterThanOrEqual(2);
+
+    const comfort = classifyVoiceIntent('I feel lonely today', 'en');
+    expect(comfort.intent).toBe('wellbeing_comfort');
+    expect(comfort.voiceClipId).toBe('en_care_comfort');
+
+    const ty = classifyVoiceIntent('Thank you so much', 'en');
+    expect(ty.intent).toBe('gratitude');
+    expect(ty.requiresConfirmation).toBe(false);
+    expect(ty.voiceClipId).toBe('en_thanks');
+  });
 });
 
 describe('DPDP Privacy, Granular Consent & Abuse Confidentiality Safeguards', () => {
