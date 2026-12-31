@@ -116,6 +116,48 @@ describe('Multilingual Voice Intent Engine (Konkani, Marathi, Hindi, English)', 
     expect(callRes.inlineCard).toBe('direct_call');
     expect(callRes.callTarget?.phone).toContain('98221');
   });
+
+  it('answers natural open-ended questions like "मुझे करना क्या है अभी" warmly without false tickets and enforces 100% native MP3 parity across all 4 languages', () => {
+    const qHi = classifyVoiceIntent('मुझे करना क्या है अभी', 'hi');
+    expect(qHi.intent).toBe('daily_guide');
+    expect(qHi.requiresConfirmation).toBe(false);
+    expect(qHi.voiceClipId).toBe('hi_daily_guide');
+
+    const qKok = classifyVoiceIntent('आतां कितें करचें', 'kok');
+    expect(qKok.intent).toBe('daily_guide');
+    expect(qKok.voiceClipId).toBe('kok_daily_guide');
+
+    // Arbitrary casual phrase must NOT ask to file an Elderline grievance
+    const casual = classifyVoiceIntent('Nice weather in Panaji today', 'kok');
+    expect(casual.intent).toBe('general_help');
+    expect(casual.requiresConfirmation).toBe(false);
+    expect(casual.voiceClipId).toBe('kok_general_help');
+
+    // Strict audio parity audit across ALL 4 languages & 11 intents: zero cross-language voice leaks!
+    const probes = [
+      'Good morning',
+      'What should I do now',
+      'I am fine today',
+      'My DSSS pension has not come',
+      'Someone asked for OTP digital arrest',
+      'Show my Senior Citizen ID card and bus pass',
+      'I need a doctor home visit',
+      'Call my son Rohan',
+      'Relative forcing me to sign property papers',
+      'Help me I fell down',
+      'Random casual sentence about tea'
+    ];
+    for (const lang of ['en', 'hi', 'mr', 'kok'] as LangCode[]) {
+      for (const phrase of probes) {
+        const res = classifyVoiceIntent(phrase, lang);
+        expect(res.voiceClipId, `Missing clip for ${lang} / ${phrase}`).toBeTruthy();
+        expect(
+          res.voiceClipId!.startsWith(`${lang}_`),
+          `Cross-language voice leak! lang=${lang} got ${res.voiceClipId} for "${phrase}"`
+        ).toBe(true);
+      }
+    }
+  });
 });
 
 describe('DPDP Privacy, Granular Consent & Abuse Confidentiality Safeguards', () => {

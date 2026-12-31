@@ -241,7 +241,7 @@ export function App() {
         : `Complaint ${enforced.id} registered with Elderline ref ${enforced.elderlineRef}.`;
       const clip = enforced.confidential
         ? resolveClipForLang(lang, 'confidential')
-        : ('en_grievance_draft' as VoiceClipId);
+        : (`${lang}_grievance_draft` as VoiceClipId);
       setLastClipId(clip);
       playNaturalVoice(clip, msg, lang);
       showToast(msg);
@@ -596,6 +596,11 @@ export function App() {
                   className={`lang-btn ${lang === code ? 'active' : ''}`}
                   onClick={() => {
                     setLang(code);
+                    // Clear stale old-language voice card so text & voice always match the active language
+                    setPendingIntent(null);
+                    setLastIntent(null);
+                    setVoiceReply('');
+                    setLastTranscript('');
                     const clip = resolveClipForLang(code, 'greeting');
                     setLastClipId(clip);
                     playNaturalVoice(clip, COPY[code].greeting, code);
@@ -661,7 +666,7 @@ export function App() {
               onCreateServiceRequest={handleCreateServiceRequest}
               onSpeakText={(t) =>
                 playNaturalVoice(
-                  t.includes('Senior Citizen ID') ? 'en_id_card' : undefined,
+                  t.includes('Senior Citizen ID') ? (`${lang}_id_card` as VoiceClipId) : undefined,
                   t,
                   lang
                 )

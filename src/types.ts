@@ -6,6 +6,8 @@ export type SeniorScreen = 'home' | 'sos' | 'services' | 'grievance' | 'care';
 
 export type IntentKind =
   | 'greeting'
+  | 'daily_guide'
+  | 'general_help'
   | 'wellbeing_comfort'
   | 'gratitude'
   | 'scam_guard'

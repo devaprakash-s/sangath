@@ -5,6 +5,16 @@ export interface CopySet {
   tagline: string;
   greeting: string;
   listenPage: string;
+  orbTap: string;
+  orbSpeaking: string;
+  speakingLabel: string;
+  stopVoice: string;
+  youLabel: string;
+  typePlaceholder: string;
+  askBtn: string;
+  nextMedLabel: string;
+  allMedsDone: string;
+  doorMeta: { sos: string; services: string; grievance: string; careLeft: string };
   micPrompt: string;
   micListening: string;
   micSub: string;
@@ -50,6 +60,21 @@ export const COPY: Record<LangCode, CopySet> = {
     tagline: 'Your calm multilingual voice companion',
     greeting: 'Namaskar, Lakshmi ji',
     listenPage: 'Read Aloud',
+    orbTap: 'TAP TO SPEAK',
+    orbSpeaking: 'SPEAKING',
+    speakingLabel: 'Sangath is speaking...',
+    stopVoice: 'Stop Voice',
+    youLabel: 'You',
+    typePlaceholder: 'Say or type anything... e.g. "What should I do?"',
+    askBtn: 'Ask',
+    nextMedLabel: 'Next Medicine',
+    allMedsDone: 'All reminders completed today',
+    doorMeta: {
+      sos: '112 · 108 · 14567',
+      services: 'DSSS Active · Rs 2,000',
+      grievance: 'Elderline Synced',
+      careLeft: 'Left'
+    },
     micPrompt: 'Tap & Speak',
     micListening: 'Listening... speak calmly',
     micSub: 'Ask about pension, file a complaint, call a doctor, or get help',
@@ -100,6 +125,21 @@ export const COPY: Record<LangCode, CopySet> = {
     tagline: 'आपकी भाषा में सरल और सुरक्षित साथी',
     greeting: 'नमस्कार, लक्ष्मी जी',
     listenPage: 'सुनें',
+    orbTap: 'बोलने को दबाएँ',
+    orbSpeaking: 'बोल रहा हूँ',
+    speakingLabel: 'संगत बोल रहा है...',
+    stopVoice: 'आवाज़ रोकें',
+    youLabel: 'आप',
+    typePlaceholder: 'कुछ भी बोलें या लिखें... जैसे "मुझे क्या करना है?"',
+    askBtn: 'पूछें',
+    nextMedLabel: 'अगली दवाई',
+    allMedsDone: 'आज की सभी दवाइयाँ हो गईं',
+    doorMeta: {
+      sos: '112 · 108 · 14567',
+      services: 'DSSS सक्रिय · ₹2,000',
+      grievance: 'एल्डरलाइन जुड़ा',
+      careLeft: 'बाकी'
+    },
     micPrompt: 'दबाएँ और बोलें',
     micListening: 'सुन रहा हूँ... आराम से बोलें',
     micSub: 'पेंशन पूछें, शिकायत दर्ज करें, डॉक्टर बुलाएँ या मदद माँगें',
@@ -150,6 +190,21 @@ export const COPY: Record<LangCode, CopySet> = {
     tagline: 'तुमच्या भाषेतील सोपा व सुरक्षित सोबती',
     greeting: 'नमस्कार, लक्ष्मी ताई',
     listenPage: 'ऐका',
+    orbTap: 'दाबून बोला',
+    orbSpeaking: 'बोलत आहे',
+    speakingLabel: 'संगत बोलत आहे...',
+    stopVoice: 'आवाज थांबवा',
+    youLabel: 'तुम्ही',
+    typePlaceholder: 'काहीही बोला किंवा लिहा... जसे "आज काय करायचे?"',
+    askBtn: 'विचारा',
+    nextMedLabel: 'पुढील औषध',
+    allMedsDone: 'आजची सर्व औषधे पूर्ण झाली',
+    doorMeta: {
+      sos: '112 · 108 · 14567',
+      services: 'DSSS सुरू · ₹2,000',
+      grievance: 'एल्डरलाइन जोडलेले',
+      careLeft: 'बाकी'
+    },
     micPrompt: 'दाबा आणि बोला',
     micListening: 'ऐकत आहे... शांतपणे बोला',
     micSub: 'पेन्शन विचारा, तक्रार नोंदवा, डॉक्टर बोलवा किंवा मदत मागा',
@@ -200,6 +255,21 @@ export const COPY: Record<LangCode, CopySet> = {
     tagline: 'तुमचे भाशेंत सोपो आनी सुरक्षीत वांगडी',
     greeting: 'देव बरें करूं, लक्ष्मी बाय',
     listenPage: 'आयकात',
+    orbTap: 'दाबून उलयात',
+    orbSpeaking: 'उलयतां',
+    speakingLabel: 'संगत उलयता...',
+    stopVoice: 'आवाज थांबयात',
+    youLabel: 'तुमी',
+    typePlaceholder: 'कितेंय उलयात वा बरयात... जशें "आतां कितें करचें?"',
+    askBtn: 'विचारात',
+    nextMedLabel: 'फुडली गुळी',
+    allMedsDone: 'आयचीं सगळीं वखदां जालीं',
+    doorMeta: {
+      sos: '112 · 108 · 14567',
+      services: 'DSSS सुरू · ₹2,000',
+      grievance: 'एल्डरलायन जोडिल्लें',
+      careLeft: 'उरिल्लें'
+    },
     micPrompt: 'दाबून उलयात',
     micListening: 'आयकतां... शांतपणान उलयात',
     micSub: 'पेन्शन विचारात, कागाळ करात, दॉतोर आपयात वा मदत मागात',

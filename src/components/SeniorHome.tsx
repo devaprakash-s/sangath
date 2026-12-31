@@ -144,14 +144,14 @@ export const SeniorHome: React.FC<Props> = ({
                     <span className="wave-bar" />
                   </div>
                   <span style={{ fontSize: '0.76rem', fontWeight: 800, marginTop: 4 }}>
-                    SPEAKING
+                    {c.orbSpeaking}
                   </span>
                 </>
               ) : (
                 <>
                   <Mic size={42} strokeWidth={2.4} />
-                  <span style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.05em' }}>
-                    TAP TO SPEAK
+                  <span style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.03em' }}>
+                    {c.orbTap}
                   </span>
                 </>
               )}
@@ -160,7 +160,7 @@ export const SeniorHome: React.FC<Props> = ({
         </div>
 
         <h2 className="mic-label">
-          {isListening ? c.micListening : isSpeaking ? 'Sangath is speaking...' : c.micPrompt}
+          {isListening ? c.micListening : isSpeaking ? c.speakingLabel : c.micPrompt}
         </h2>
         <p className="mic-sub">{c.micSub}</p>
 
@@ -179,7 +179,9 @@ export const SeniorHome: React.FC<Props> = ({
             data-testid="voice-reply-card"
           >
             {lastTranscript && (
-              <div className="bubble-user">You: &quot;{lastTranscript}&quot;</div>
+              <div className="bubble-user">
+                {c.youLabel}: &quot;{lastTranscript}&quot;
+              </div>
             )}
 
             {lastIntent?.inlineCard === 'scam_guard' && (
@@ -276,7 +278,7 @@ export const SeniorHome: React.FC<Props> = ({
                 onClick={isSpeaking ? onStopSpeaking : onReplayVoice}
               >
                 {isSpeaking ? <Square size={16} /> : <Volume2 size={16} />}
-                {isSpeaking ? 'Stop Voice' : c.listenPage}
+                {isSpeaking ? c.stopVoice : c.listenPage}
               </button>
               <span className="bhashini-micro-tag">
                 <Cpu size={13} /> BHASHINI {BHASHINI_LANG_CODES[lang].english} [{BHASHINI_LANG_CODES[lang].bhashini}]
@@ -332,7 +334,7 @@ export const SeniorHome: React.FC<Props> = ({
           <input
             type="text"
             className="type-speak-input"
-            placeholder='Say or type anything... e.g. "Good morning", "My pension"'
+            placeholder={c.typePlaceholder}
             value={typedInput}
             onChange={(e) => setTypedInput(e.target.value)}
             aria-label="Speak or type your message to Sangath"
@@ -344,7 +346,7 @@ export const SeniorHome: React.FC<Props> = ({
             aria-label="Send message"
             data-testid="home-text-send"
           >
-            <Send size={17} /> Ask
+            <Send size={17} /> {c.askBtn}
           </button>
         </form>
 
@@ -395,10 +397,10 @@ export const SeniorHome: React.FC<Props> = ({
         >
           <div>
             <div className="next-med-k">
-              {nextMed ? `Next Medicine - ${nextMed.time}` : 'Medicines Today'}
+              {nextMed ? `${c.nextMedLabel} - ${nextMed.time}` : c.nextMedLabel}
             </div>
             <div className="next-med-v">
-              {nextMed ? c.reminders[nextMed.titleKey] : 'All reminders completed today'}
+              {nextMed ? c.reminders[nextMed.titleKey] : c.allMedsDone}
             </div>
           </div>
           <Pill size={26} style={{ flexShrink: 0, color: 'var(--teal)' }} />
@@ -417,7 +419,7 @@ export const SeniorHome: React.FC<Props> = ({
             <div className="door-icon">
               <ShieldAlert size={26} />
             </div>
-            <span className="door-meta">112 · 108 · 14567</span>
+            <span className="door-meta">{c.doorMeta.sos}</span>
           </div>
           <div>
             <h3 className="door-title">{c.doors.sos.title}</h3>
@@ -435,7 +437,7 @@ export const SeniorHome: React.FC<Props> = ({
             <div className="door-icon">
               <HeartHandshake size={26} />
             </div>
-            <span className="door-meta">DSSS Active · Rs 2,000</span>
+            <span className="door-meta">{c.doorMeta.services}</span>
           </div>
           <div>
             <h3 className="door-title">{c.doors.services.title}</h3>
@@ -453,7 +455,7 @@ export const SeniorHome: React.FC<Props> = ({
             <div className="door-icon">
               <FileText size={26} />
             </div>
-            <span className="door-meta">Elderline Synced</span>
+            <span className="door-meta">{c.doorMeta.grievance}</span>
           </div>
           <div>
             <h3 className="door-title">{c.doors.grievance.title}</h3>
@@ -472,7 +474,7 @@ export const SeniorHome: React.FC<Props> = ({
               <Pill size={26} />
             </div>
             <span className="door-meta">
-              {pendingMeds} Left · GPS {consent.shareLocationWithPolice ? 'Police Only' : 'Off'}
+              {pendingMeds} {c.doorMeta.careLeft} · GPS {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
             </span>
           </div>
           <div>

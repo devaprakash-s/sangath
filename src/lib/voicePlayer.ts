@@ -38,7 +38,24 @@ export type VoiceClipId =
   | 'kok_scam_guard'
   | 'mr_scam_guard'
   | 'hi_scam_guard'
-  | 'en_call_helper';
+  | 'en_call_helper'
+  | 'kok_call_helper'
+  | 'mr_call_helper'
+  | 'hi_call_helper'
+  | 'en_daily_guide'
+  | 'kok_daily_guide'
+  | 'mr_daily_guide'
+  | 'hi_daily_guide'
+  | 'en_general_help'
+  | 'kok_general_help'
+  | 'mr_general_help'
+  | 'hi_general_help'
+  | 'kok_id_card'
+  | 'mr_id_card'
+  | 'hi_id_card'
+  | 'kok_grievance_draft'
+  | 'mr_grievance_draft'
+  | 'hi_grievance_draft';
 
 let activeAudio: HTMLAudioElement | null = null;
 let speakingListener: ((speaking: boolean) => void) | null = null;

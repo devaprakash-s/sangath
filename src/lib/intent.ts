@@ -9,12 +9,76 @@ interface IntentRule {
   category?: IntentResult['category'];
   confidential?: boolean;
   targetScreen?: IntentResult['targetScreen'];
-  clipKey?: 'greeting' | 'checkin' | 'pension' | 'doctor' | 'confidential' | 'sos' | 'scam_guard';
+  clipKey?:
+    | 'greeting'
+    | 'daily_guide'
+    | 'general_help'
+    | 'checkin'
+    | 'pension'
+    | 'doctor'
+    | 'confidential'
+    | 'sos'
+    | 'scam_guard'
+    | 'id_card'
+    | 'call_helper'
+    | 'grievance_draft';
   inlineCard?: IntentResult['inlineCard'];
   responses: Record<LangCode, string>;
 }
 
+function quickPillsForLang(lang: LangCode): { label: string; utterance: string }[] {
+  if (lang === 'kok') {
+    return [
+      { label: 'हांव बरो आसां', utterance: 'आयज हांव बरो आसां' },
+      { label: 'वळेखपत्र / बस पास', utterance: 'म्हजें ज्येष्ठ नागरीक वळेखपत्र आनी बस पास दाखय' },
+      { label: 'पेन्शन तपासात', utterance: 'म्हजी DSSS पेन्शन दोन म्हयन्यां पासून येवक ना' },
+      { label: 'OTP / फटोवणी', utterance: 'कोणे तरी बँक फोन करून म्हजेकडे ओटीपी मागलो' }
+    ];
+  }
+  if (lang === 'mr') {
+    return [
+      { label: 'मी बरा आहे', utterance: 'मी आज बरा आहे' },
+      { label: 'ओळखपत्र / बस पास', utterance: 'माझे डिजिटल ज्येष्ठ नागरिक ओळखपत्र आणि बस पास दाखवा' },
+      { label: 'पेन्शन तक्रार', utterance: 'माझी DSSS पेन्शन दोन महिन्यांपासून आली नाही' },
+      { label: 'OTP / फसवणूक', utterance: 'कोणीतरी बँकेतून फोन करून OTP आणि डिजिटल अरेस्टची धमकी दिली' }
+    ];
+  }
+  if (lang === 'hi') {
+    return [
+      { label: 'मैं ठीक हूँ', utterance: 'मैं आज बिल्कुल ठीक हूँ' },
+      { label: 'सीनियर कार्ड / बस पास', utterance: 'मेरा डिजिटल वरिष्ठ नागरिक पहचान पत्र और बस पास दिखाओ' },
+      { label: 'पेंशन जांच', utterance: 'मेरी DSSS पेंशन दो महीने से नहीं आई है' },
+      { label: 'OTP / फ्रॉड जांच', utterance: 'किसी ने बैंक से फोन करके OTP और डिजिटल अरेस्ट की धमकी दी' }
+    ];
+  }
+  return [
+    { label: 'I am fine today', utterance: 'I am fine today, check in' },
+    { label: 'Show Bus Pass & ID', utterance: 'Show my Senior Citizen ID card and KTC bus pass' },
+    { label: 'Check Pension', utterance: 'My DSSS pension has not come for two months' },
+    { label: 'Scam / OTP Check', utterance: 'Someone called asking for my bank OTP and threatened digital arrest' }
+  ];
+}
+
 const RULES: IntentRule[] = [
+  {
+    intent: 'daily_guide',
+    patterns: [
+      /\b(what should i do|what do i do|what to do|what next|how do i use|how to use|guide me|my tasks|what now|tell me what)\b/i,
+      /(करना क्या है|क्या करना है|क्या करूँ|क्या करू|कैसे चलाऊँ|कैसे इस्तेमाल|आगे क्या|अभी क्या|बताओ क्या)/,
+      /(काय करायचे|काय करू|कसे वापरायचे|आता काय|पुढे काय)/,
+      /(कितें करचें|आतां कितें|कशें वापरचें|फुडें कितें)/
+    ],
+    normalizedPrefix: 'Senior asking for daily guidance and next steps: ',
+    requiresConfirmation: false,
+    targetScreen: 'home',
+    clipKey: 'daily_guide',
+    responses: {
+      en: 'Right now, Lakshmi ji, just two easy things for today: tap the green button to let everyone know you are safe, and take your morning blood pressure tablet. Or tap any option below for your pension, bus pass, or doctor.',
+      hi: 'अभी बस दो आसान काम हैं, लक्ष्मी जी: सुरक्षित होने के लिए हरा बटन दबाएँ, और अपनी सुबह की ब्लड प्रेशर की गोली ले लें। या पेंशन, बस पास, डॉक्टर या मदद के लिए नीचे कोई भी विकल्प चुनें।',
+      mr: 'सध्या फक्त दोन सोपी कामे आहेत, लक्ष्मी ताई: सुरक्षित आहात हे सांगण्यासाठी हिरवे बटण दाबा, आणि सकाळची रक्तदाबाची गोळी घ्या. किंवा खालील कोणताही पर्याय निवडा.',
+      kok: 'आतां फक्त दोन सोपीं कामां आसात, लक्ष्मी बाय: सुरक्षीत आसात हें सांगपाक पाचवें बटण दाबचें, आनी सकाळची बीपीची गुळी घेवची. वा सकयलो कोणूय पर्याय वेंचात.'
+    }
+  },
   {
     intent: 'scam_guard',
     patterns: [
@@ -405,17 +469,23 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
         rule.clipKey
           ? `${lang}_${rule.clipKey}`
           : rule.intent === 'direct_call'
-            ? 'en_call_helper'
-            : rule.intent === 'volunteer'
-              ? 'en_volunteer'
-              : rule.intent === 'wellbeing_comfort'
-                ? 'en_care_comfort'
-                : rule.intent === 'id_card'
-                  ? 'en_id_card'
-                  : rule.intent === 'gratitude'
-                    ? 'en_thanks'
-                    : rule.intent === 'grievance'
-                      ? 'en_grievance_draft'
+            ? `${lang}_call_helper`
+            : rule.intent === 'id_card'
+              ? `${lang}_id_card`
+              : rule.intent === 'grievance'
+                ? `${lang}_grievance_draft`
+                : rule.intent === 'volunteer'
+                  ? lang === 'en'
+                    ? 'en_volunteer'
+                    : `${lang}_general_help`
+                  : rule.intent === 'wellbeing_comfort'
+                    ? lang === 'en'
+                      ? 'en_care_comfort'
+                      : `${lang}_general_help`
+                    : rule.intent === 'gratitude'
+                      ? lang === 'en'
+                        ? 'en_thanks'
+                        : `${lang}_greeting`
                       : `${lang}_greeting`;
 
       let callTarget: IntentResult['callTarget'];
@@ -443,29 +513,28 @@ export function classifyVoiceIntent(rawText: string, lang: LangCode): IntentResu
         confidential: rule.confidential,
         targetScreen: rule.targetScreen,
         inlineCard: rule.inlineCard,
-        callTarget
+        callTarget,
+        quickSuggestions: rule.intent === 'daily_guide' ? quickPillsForLang(lang) : undefined
       };
     }
   }
 
-  // Fallback for unrecognized utterances: gentle helpful reply, never jarring
+  // Warm conversational fallback: NEVER jumps to filing a formal Elderline complaint on casual speech!
   return {
-    intent: 'grievance',
-    confidence: 0.72,
-    normalizedEnglish: `General Senior Citizen assistance request: ${cleaned}`,
-    requiresConfirmation: true,
-    department: 'Elderline 14567 Assisted Desk',
-    category: 'Civic & Utility',
-    confidential: false,
-    targetScreen: 'grievance',
-    voiceClipId: 'en_grievance_draft',
+    intent: 'general_help',
+    confidence: 0.85,
+    normalizedEnglish: `Conversational companion assistance: ${cleaned}`,
+    requiresConfirmation: false,
+    targetScreen: 'home',
+    voiceClipId: `${lang}_general_help`,
+    quickSuggestions: quickPillsForLang(lang),
     spokenResponse:
       lang === 'hi'
-        ? `मैंने सुना: "${cleaned}". क्या मैं इसे एल्डरलाइन 14567 सहायता अनुरोध के रूप में दर्ज करूँ?`
+        ? `मैं सुन रहा हूँ, लक्ष्मी जी। आपने कहा "${cleaned}" - नीचे से चुनें या बताइए: पेंशन और बस पास देखें, संदिग्ध फोन जांचें, डॉक्टर बुलाएँ, या आज का चेक-इन करें।`
         : lang === 'mr'
-          ? `मी ऐकले: "${cleaned}". मी ही विनंती एल्डरलाइन 14567 मदत केंद्राकडे नोंदवू का?`
+          ? `मी ऐकत आहे, लक्ष्मी ताई. तुम्ही म्हणालात "${cleaned}" - खालील पर्याय निवडा किंवा बोला: पेन्शन व बस पास, फसवणूक तपासणी, डॉक्टर भेट, किंवा आजचे चेक-इन.`
           : lang === 'kok'
-            ? `हांवें आयकलें: "${cleaned}". हांव ही विनंती एल्डरलायन 14567 कडे नोंद करूं काय?`
-            : `I heard: "${cleaned}". Would you like me to pass this to the Elderline 14567 support desk?`
+            ? `हांव आयकतां, लक्ष्मी बाय. तुमी म्हळें "${cleaned}" - सकयलो पर्याय वेंचात वा उलयात: पेन्शन आनी बस पास, फटोवणी तपासणी, दॉतोर भेट, वा आयचें चेक-इन.`
+            : `I am listening, Lakshmi ji. You said "${cleaned}" - tap any quick option below or tell me if you want your pension and bus pass, scam check, a home doctor, or today's safety check-in.`
   };
 }
