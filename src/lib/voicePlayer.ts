@@ -59,12 +59,65 @@ export type VoiceClipId =
 
 let activeAudio: HTMLAudioElement | null = null;
 let speakingListener: ((speaking: boolean) => void) | null = null;
+let playbackSeq = 0;
+let pendingTimer: number | null = null;
+
+// Full in-memory Blob URL cache prevents network streaming stutter at clip start
+const blobCache = new Map<string, string>();
+const inflightFetch = new Map<string, Promise<string | null>>();
 
 export function onVoiceStateChange(cb: (speaking: boolean) => void) {
   speakingListener = cb;
 }
 
+async function fetchBufferedBlobUrl(clipId: string): Promise<string | null> {
+  const cached = blobCache.get(clipId);
+  if (cached) return cached;
+
+  const existing = inflightFetch.get(clipId);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(`./audio/${clipId}.mp3`, { cache: 'force-cache' });
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      blobCache.set(clipId, url);
+      return url;
+    } catch {
+      return null;
+    } finally {
+      inflightFetch.delete(clipId);
+    }
+  })();
+
+  inflightFetch.set(clipId, promise);
+  return promise;
+}
+
+export function preloadCoreVoiceClips(): void {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+  const warmIds: VoiceClipId[] = [
+    'en_greeting',
+    'kok_greeting',
+    'mr_greeting',
+    'hi_greeting',
+    'en_good_morning',
+    'en_scam_guard',
+    'en_pension'
+  ];
+  for (const id of warmIds) {
+    void fetchBufferedBlobUrl(id);
+  }
+}
+
 export function stopNaturalVoice() {
+  playbackSeq += 1;
+  if (pendingTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
   if (activeAudio) {
     activeAudio.pause();
     activeAudio.currentTime = 0;
@@ -81,49 +134,71 @@ export function stopNaturalVoice() {
 }
 
 /**
- * Plays studio-recorded natural companion voice clips first (offline-ready PWA assets,
- * zero latency, zero robotic sound). Falls back cleanly to browser TTS only for
- * arbitrary dynamic text without a matching studio clip.
+ * Buffers the full studio MP3 clip in memory before starting playback (zero CDN
+ * streaming stutter) and allows a brief audio-device settle pause after mic capture
+ * so Windows/Android audio hardware switches cleanly from mic back to full playback.
  */
 export function playNaturalVoice(
   clipId: VoiceClipId | undefined,
   fallbackText: string,
-  lang: LangCode
+  lang: LangCode,
+  options?: { afterMic?: boolean }
 ): void {
   stopNaturalVoice();
-
   if (typeof window === 'undefined') return;
 
-  if (clipId && typeof Audio !== 'undefined') {
-    try {
-      const audio = new Audio(`./audio/${clipId}.mp3`);
-      activeAudio = audio;
-      speakingListener?.(true);
+  const mySeq = playbackSeq;
+  const settleMs = options?.afterMic ? 220 : 0;
 
-      audio.onended = () => {
-        if (activeAudio === audio) activeAudio = null;
-        speakingListener?.(false);
-      };
-      audio.onerror = () => {
-        if (activeAudio === audio) activeAudio = null;
-        speakingListener?.(false);
-        playBrowserFallback(fallbackText, lang);
-      };
+  const launch = async () => {
+    if (mySeq !== playbackSeq) return;
 
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          if (activeAudio === audio) activeAudio = null;
-          speakingListener?.(false);
-        });
+    if (clipId && typeof Audio !== 'undefined') {
+      const blobUrl = await fetchBufferedBlobUrl(clipId);
+      if (mySeq !== playbackSeq) return;
+
+      if (blobUrl) {
+        try {
+          const audio = new Audio(blobUrl);
+          audio.preload = 'auto';
+          activeAudio = audio;
+          speakingListener?.(true);
+
+          audio.onended = () => {
+            if (activeAudio === audio) activeAudio = null;
+            speakingListener?.(false);
+          };
+          audio.onerror = () => {
+            if (activeAudio === audio) activeAudio = null;
+            speakingListener?.(false);
+            playBrowserFallback(fallbackText, lang);
+          };
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              if (activeAudio === audio) activeAudio = null;
+              speakingListener?.(false);
+            });
+          }
+          return;
+        } catch {
+          // fall through cleanly
+        }
       }
-      return;
-    } catch {
-      // fall through cleanly
     }
-  }
 
-  playBrowserFallback(fallbackText, lang);
+    playBrowserFallback(fallbackText, lang);
+  };
+
+  if (settleMs > 0) {
+    pendingTimer = window.setTimeout(() => {
+      pendingTimer = null;
+      void launch();
+    }, settleMs);
+  } else {
+    void launch();
+  }
 }
 
 function playBrowserFallback(text: string, lang: LangCode) {

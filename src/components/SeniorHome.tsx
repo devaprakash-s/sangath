@@ -80,7 +80,7 @@ export const SeniorHome: React.FC<Props> = ({
   const pendingMeds = reminders.filter((r) => !r.taken).length;
 
   const todayLabel = new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
     month: 'short'
   });
@@ -94,14 +94,17 @@ export const SeniorHome: React.FC<Props> = ({
   };
 
   return (
-    <div>
-      {/* Sunrise Voice Companion Hero */}
-      <section className="voice-hero" aria-label="Voice Companion">
-        <div className="hero-date-pill">
-          <Sun size={14} style={{ color: 'var(--accent)' }} />
-          <span>{todayLabel}</span>
-          <span>|</span>
-          <span>Beat {senior.beatCode}</span>
+    <div className="home-split">
+      {/* LEFT STAGE: The Living Voice Companion */}
+      <section className="voice-sanctuary" aria-label="Voice Companion">
+        <div className="hero-meta-row">
+          <div className="hero-date-pill">
+            <Sun size={14} style={{ color: 'var(--accent)' }} />
+            <span>{todayLabel}</span>
+          </div>
+          <span className="bhashini-micro-tag">
+            <Cpu size={12} /> BHASHINI {BHASHINI_LANG_CODES[lang].native} [{BHASHINI_LANG_CODES[lang].bhashini}]
+          </span>
         </div>
 
         <p className="greeting-line">{c.greeting}</p>
@@ -118,14 +121,14 @@ export const SeniorHome: React.FC<Props> = ({
                 isListening
                   ? c.micListening
                   : isSpeaking
-                    ? 'Stop voice playback'
+                    ? c.stopVoice
                     : c.micPrompt
               }
               data-testid="home-mic-button"
             >
               {isListening ? (
                 <>
-                  <MicOff size={38} strokeWidth={2.4} />
+                  <MicOff size={36} strokeWidth={2.4} />
                   <div className="wave-bars" aria-hidden="true">
                     <span className="wave-bar" />
                     <span className="wave-bar" />
@@ -143,14 +146,14 @@ export const SeniorHome: React.FC<Props> = ({
                     <span className="wave-bar" />
                     <span className="wave-bar" />
                   </div>
-                  <span style={{ fontSize: '0.76rem', fontWeight: 800, marginTop: 4 }}>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 800, marginTop: 4 }}>
                     {c.orbSpeaking}
                   </span>
                 </>
               ) : (
                 <>
-                  <Mic size={42} strokeWidth={2.4} />
-                  <span style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.03em' }}>
+                  <Mic size={40} strokeWidth={2.4} />
+                  <span style={{ fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.02em' }}>
                     {c.orbTap}
                   </span>
                 </>
@@ -164,7 +167,7 @@ export const SeniorHome: React.FC<Props> = ({
         </h2>
         <p className="mic-sub">{c.micSub}</p>
 
-        {/* Warm Conversational Companion + Instant Live Voice Action Cards */}
+        {/* Conversational Reply + Instant Live Action Cards */}
         {(voiceReply || pendingIntent) && (
           <div
             className={`voice-reply-card ${
@@ -186,10 +189,10 @@ export const SeniorHome: React.FC<Props> = ({
 
             {lastIntent?.inlineCard === 'scam_guard' && (
               <div className="inline-scam-banner" data-testid="inline-scam-guard">
-                <ShieldBan size={24} style={{ flexShrink: 0 }} />
+                <ShieldBan size={22} style={{ flexShrink: 0 }} />
                 <div>
                   <strong>STOP - LIKELY PHONE SCAM DETECTED</strong>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                     Never share OTP, PIN, or money. Goa Police &amp; banks NEVER do &quot;digital arrest&quot;.
                   </div>
                 </div>
@@ -206,20 +209,19 @@ export const SeniorHome: React.FC<Props> = ({
 
             <p className="bubble-sangath">{voiceReply}</p>
 
-            {/* Instant Live Voice Card: Digital Senior ID & KTC Bus Pass */}
             {lastIntent?.inlineCard === 'digital_id' && (
-              <div className="id-card" style={{ marginBottom: 12, padding: 16 }} data-testid="inline-digital-id">
-                <div className="id-card-top" style={{ paddingBottom: 8, marginBottom: 10 }}>
+              <div className="id-card" style={{ marginBottom: 10, padding: 14 }} data-testid="inline-digital-id">
+                <div className="id-card-top" style={{ paddingBottom: 8, marginBottom: 8 }}>
                   <div>
-                    <span style={{ fontSize: '0.7rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
+                    <span style={{ fontSize: '0.68rem', letterSpacing: '0.06em', color: '#fde68a', fontWeight: 800 }}>
                       GOA DIGITAL SENIOR ID &amp; KTC BUS PASS
                     </span>
-                    <div style={{ fontSize: '1.12rem', fontWeight: 800, marginTop: 2 }}>
-                      {senior.name} ({senior.age} yrs) - {senior.id}
+                    <div style={{ fontSize: '1.05rem', fontWeight: 800, marginTop: 2 }}>
+                      {senior.name} ({senior.age}y) - {senior.id}
                     </div>
                   </div>
                   <span className="badge badge-green">
-                    <BadgeCheck size={14} /> 50% KTC Pass
+                    <BadgeCheck size={14} /> 50% KTC
                   </span>
                 </div>
                 <div className="id-grid">
@@ -235,54 +237,48 @@ export const SeniorHome: React.FC<Props> = ({
               </div>
             )}
 
-            {/* Instant Live Voice Card: DSSS Pension Live Status */}
             {lastIntent?.inlineCard === 'pension_status' && (
               <div className="inline-info-card" data-testid="inline-pension-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <strong>Dayanand Social Security Scheme (DSSS)</strong>
                   <span className="badge badge-green">Active · Rs 2,000/mo</span>
                 </div>
-                <div style={{ fontSize: '0.86rem', color: 'var(--body)', marginTop: 6 }}>
-                  Last Credited: <strong>{senior.lastPensionDate}</strong> | ID: <strong>{senior.dsssId}</strong> | Life Cert: <strong>{senior.lifeCertDueDate}</strong>
+                <div style={{ fontSize: '0.82rem', color: 'var(--body)', marginTop: 4 }}>
+                  Last Credited: <strong>{senior.lastPensionDate}</strong> | ID: <strong>{senior.dsssId}</strong>
                 </div>
               </div>
             )}
 
-            {/* Instant Live Voice Card: Giant 1-Tap Direct Call */}
             {lastIntent?.inlineCard === 'direct_call' && lastIntent.callTarget && (
               <a
                 href={`tel:${lastIntent.callTarget.phone}`}
                 className="btn btn-green btn-full"
-                style={{ minHeight: 68, fontSize: '1.08rem', marginBottom: 12 }}
+                style={{ minHeight: 62, fontSize: '1rem', marginBottom: 10 }}
                 data-testid="inline-call-card"
               >
-                <PhoneCall size={24} />
-                Call {lastIntent.callTarget.name} ({lastIntent.callTarget.relation}) - {lastIntent.callTarget.phone}
+                <PhoneCall size={22} />
+                Call {lastIntent.callTarget.name} - {lastIntent.callTarget.phone}
               </a>
             )}
 
-            {/* Direct 1930 Cyber Helpline Button inside Scam Guard */}
             {lastIntent?.inlineCard === 'scam_guard' && (
-              <div style={{ marginBottom: 10 }}>
-                <a href="tel:1930" className="btn btn-red btn-full" style={{ minHeight: 54 }}>
-                  <PhoneCall size={20} /> Call National Cyber Crime Helpline 1930
+              <div style={{ marginBottom: 8 }}>
+                <a href="tel:1930" className="btn btn-red btn-full" style={{ minHeight: 50 }}>
+                  <PhoneCall size={19} /> Call Cyber Crime Helpline 1930
                 </a>
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: pendingIntent?.requiresConfirmation ? 12 : 4 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: pendingIntent?.requiresConfirmation ? 10 : 2 }}>
               <button
                 type="button"
                 className="pill-btn"
-                style={{ minHeight: 44 }}
+                style={{ minHeight: 42 }}
                 onClick={isSpeaking ? onStopSpeaking : onReplayVoice}
               >
-                {isSpeaking ? <Square size={16} /> : <Volume2 size={16} />}
+                {isSpeaking ? <Square size={15} /> : <Volume2 size={15} />}
                 {isSpeaking ? c.stopVoice : c.listenPage}
               </button>
-              <span className="bhashini-micro-tag">
-                <Cpu size={13} /> BHASHINI {BHASHINI_LANG_CODES[lang].english} [{BHASHINI_LANG_CODES[lang].bhashini}]
-              </span>
             </div>
 
             {pendingIntent?.requiresConfirmation && (
@@ -329,7 +325,7 @@ export const SeniorHome: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Optional Type-or-Speak Quick Bar */}
+        {/* Quiet Type-or-Speak Pill Bar */}
         <form className="type-speak-form" onSubmit={handleTypedSubmit}>
           <input
             type="text"
@@ -346,11 +342,11 @@ export const SeniorHome: React.FC<Props> = ({
             aria-label="Send message"
             data-testid="home-text-send"
           >
-            <Send size={17} /> {c.askBtn}
+            <Send size={16} /> {c.askBtn}
           </button>
         </form>
 
-        {/* Tap-to-Try Spoken Phrases */}
+        {/* 6 Crisp Spoken Phrases */}
         <div className="sample-prompts-wrap">
           <p className="sample-label">{c.tryVoiceLabel}</p>
           <div className="sample-grid">
@@ -362,7 +358,7 @@ export const SeniorHome: React.FC<Props> = ({
                 onClick={() => onSamplePhrase(p.text)}
                 data-testid={`sample-prompt-${idx}`}
               >
-                <Mic size={17} style={{ flexShrink: 0, color: 'var(--accent)' }} />
+                <Mic size={15} style={{ flexShrink: 0, color: 'var(--accent)' }} />
                 <span>{p.label}</span>
               </button>
             ))}
@@ -370,119 +366,141 @@ export const SeniorHome: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* At-a-Glance Daily Companion Strip: 1-Tap Check-In + 1-Tap Next Medicine */}
-      <div className="daily-strip">
-        <button
-          type="button"
-          className={`checkin-bar ${checkedInToday ? 'done' : ''}`}
-          onClick={onDailyCheckIn}
-          data-testid="daily-checkin-btn"
-        >
-          <div>
-            <p className="checkin-title">{checkedInToday ? c.checkinDone : c.checkinTitle}</p>
-            <p className="checkin-sub">
-              {checkedInToday && senior.lastCheckInAt
-                ? `Saved ${senior.lastCheckInAt} - Beat ${senior.beatCode}`
-                : c.checkinSub}
-            </p>
-          </div>
-          <CheckCircle2 size={34} strokeWidth={2.4} style={{ flexShrink: 0 }} />
-        </button>
+      {/* RIGHT STAGE: The Senior's Living Day - All Core Features Above the Fold */}
+      <div className="living-day">
+        <div className="daily-strip">
+          <button
+            type="button"
+            className={`checkin-bar ${checkedInToday ? 'done' : ''}`}
+            onClick={onDailyCheckIn}
+            data-testid="daily-checkin-btn"
+          >
+            <div>
+              <p className="checkin-title">{checkedInToday ? c.checkinDone : c.checkinTitle}</p>
+              <p className="checkin-sub">
+                {checkedInToday && senior.lastCheckInAt
+                  ? `Saved ${senior.lastCheckInAt} - Beat ${senior.beatCode}`
+                  : c.checkinSub}
+              </p>
+            </div>
+            <CheckCircle2 size={32} strokeWidth={2.4} style={{ flexShrink: 0 }} />
+          </button>
 
-        <button
-          type="button"
-          className="next-med-card"
-          onClick={() => (nextMed ? onToggleReminder(nextMed.id) : onNavigate('care'))}
-          data-testid="home-next-med-btn"
-        >
-          <div>
-            <div className="next-med-k">
-              {nextMed ? `${c.nextMedLabel} - ${nextMed.time}` : c.nextMedLabel}
+          <button
+            type="button"
+            className="next-med-card"
+            onClick={() => (nextMed ? onToggleReminder(nextMed.id) : onNavigate('care'))}
+            data-testid="home-next-med-btn"
+          >
+            <div>
+              <div className="next-med-k">
+                {nextMed ? `${c.nextMedLabel} - ${nextMed.time}` : c.nextMedLabel}
+              </div>
+              <div className="next-med-v">
+                {nextMed ? c.reminders[nextMed.titleKey] : c.allMedsDone}
+              </div>
             </div>
-            <div className="next-med-v">
-              {nextMed ? c.reminders[nextMed.titleKey] : c.allMedsDone}
+            <Pill size={24} style={{ flexShrink: 0, color: 'var(--teal)' }} />
+          </button>
+        </div>
+
+        {/* Sculpted Four Calm Doors */}
+        <nav className="doors-grid" aria-label="Main Services">
+          <button
+            type="button"
+            className="door-card door-sos"
+            onClick={() => onNavigate('sos')}
+            data-testid="door-sos"
+          >
+            <div className="door-top">
+              <div className="door-icon">
+                <ShieldAlert size={25} />
+              </div>
+              <span className="door-meta">{c.doorMeta.sos}</span>
             </div>
-          </div>
-          <Pill size={26} style={{ flexShrink: 0, color: 'var(--teal)' }} />
-        </button>
+            <div>
+              <h3 className="door-title">{c.doors.sos.title}</h3>
+              <p className="door-sub">{c.doors.sos.sub}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="door-card door-services"
+            onClick={() => onNavigate('services')}
+            data-testid="door-services"
+          >
+            <div className="door-top">
+              <div className="door-icon">
+                <HeartHandshake size={25} />
+              </div>
+              <span className="door-meta">{c.doorMeta.services}</span>
+            </div>
+            <div>
+              <h3 className="door-title">{c.doors.services.title}</h3>
+              <p className="door-sub">{c.doors.services.sub}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="door-card door-grievance"
+            onClick={() => onNavigate('grievance')}
+            data-testid="door-grievance"
+          >
+            <div className="door-top">
+              <div className="door-icon">
+                <FileText size={25} />
+              </div>
+              <span className="door-meta">{c.doorMeta.grievance}</span>
+            </div>
+            <div>
+              <h3 className="door-title">{c.doors.grievance.title}</h3>
+              <p className="door-sub">{c.doors.grievance.sub}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="door-card door-care"
+            onClick={() => onNavigate('care')}
+            data-testid="door-care"
+          >
+            <div className="door-top">
+              <div className="door-icon">
+                <Pill size={25} />
+              </div>
+              <span className="door-meta">
+                {pendingMeds} {c.doorMeta.careLeft} · GPS {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
+              </span>
+            </div>
+            <div>
+              <h3 className="door-title">{c.doors.care.title}</h3>
+              <p className="door-sub">{c.doors.care.sub}</p>
+            </div>
+          </button>
+        </nav>
+
+        {/* Always-Ready 1-Tap Goa Helplines Strip */}
+        <div className="quick-helplines" aria-label="Direct Emergency Helplines">
+          <a href="tel:112" className="qh-item">
+            <span className="qh-num">112</span>
+            <span className="qh-lbl">Goa Police</span>
+          </a>
+          <a href="tel:108" className="qh-item">
+            <span className="qh-num">108</span>
+            <span className="qh-lbl">Ambulance</span>
+          </a>
+          <a href="tel:14567" className="qh-item">
+            <span className="qh-num">14567</span>
+            <span className="qh-lbl">Elderline</span>
+          </a>
+          <a href="tel:1930" className="qh-item">
+            <span className="qh-num">1930</span>
+            <span className="qh-lbl">Cyber Scam</span>
+          </a>
+        </div>
       </div>
-
-      {/* The Four Calm Doors - Distinct Warm Accents & Live Status Chips */}
-      <nav className="doors-grid" aria-label="Main Services">
-        <button
-          type="button"
-          className="door-card door-sos"
-          onClick={() => onNavigate('sos')}
-          data-testid="door-sos"
-        >
-          <div className="door-top">
-            <div className="door-icon">
-              <ShieldAlert size={26} />
-            </div>
-            <span className="door-meta">{c.doorMeta.sos}</span>
-          </div>
-          <div>
-            <h3 className="door-title">{c.doors.sos.title}</h3>
-            <p className="door-sub">{c.doors.sos.sub}</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="door-card door-services"
-          onClick={() => onNavigate('services')}
-          data-testid="door-services"
-        >
-          <div className="door-top">
-            <div className="door-icon">
-              <HeartHandshake size={26} />
-            </div>
-            <span className="door-meta">{c.doorMeta.services}</span>
-          </div>
-          <div>
-            <h3 className="door-title">{c.doors.services.title}</h3>
-            <p className="door-sub">{c.doors.services.sub}</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="door-card door-grievance"
-          onClick={() => onNavigate('grievance')}
-          data-testid="door-grievance"
-        >
-          <div className="door-top">
-            <div className="door-icon">
-              <FileText size={26} />
-            </div>
-            <span className="door-meta">{c.doorMeta.grievance}</span>
-          </div>
-          <div>
-            <h3 className="door-title">{c.doors.grievance.title}</h3>
-            <p className="door-sub">{c.doors.grievance.sub}</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="door-card door-care"
-          onClick={() => onNavigate('care')}
-          data-testid="door-care"
-        >
-          <div className="door-top">
-            <div className="door-icon">
-              <Pill size={26} />
-            </div>
-            <span className="door-meta">
-              {pendingMeds} {c.doorMeta.careLeft} · GPS {consent.shareLocationWithPolice ? 'ON' : 'OFF'}
-            </span>
-          </div>
-          <div>
-            <h3 className="door-title">{c.doors.care.title}</h3>
-            <p className="door-sub">{c.doors.care.sub}</p>
-          </div>
-        </button>
-      </nav>
     </div>
   );
 };

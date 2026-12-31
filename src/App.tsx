@@ -30,6 +30,7 @@ import {
 import {
   onVoiceStateChange,
   playNaturalVoice,
+  preloadCoreVoiceClips,
   resolveClipForLang,
   stopNaturalVoice,
   type VoiceClipId
@@ -118,6 +119,7 @@ export function App() {
 
   useEffect(() => {
     onVoiceStateChange(setIsSpeaking);
+    preloadCoreVoiceClips();
     return () => stopNaturalVoice();
   }, []);
 
@@ -277,7 +279,7 @@ export function App() {
   );
 
   const processUtterance = useCallback(
-    async (spokenText: string, activeLang: LangCode = lang) => {
+    async (spokenText: string, activeLang: LangCode = lang, fromMic = false) => {
       setLastTranscript(spokenText);
       const intentRes = classifyVoiceIntent(spokenText, activeLang);
       const pipeline = await runBhashiniPipeline({
@@ -293,7 +295,7 @@ export function App() {
       setVoiceReply(intentRes.spokenResponse);
       const clip = intentRes.voiceClipId as VoiceClipId | undefined;
       setLastClipId(clip);
-      playNaturalVoice(clip, intentRes.spokenResponse, activeLang);
+      playNaturalVoice(clip, intentRes.spokenResponse, activeLang, { afterMic: fromMic });
 
       if (screen === 'grievance') {
         setGrievanceDraft(spokenText);
@@ -346,7 +348,7 @@ export function App() {
         const transcript = ev.results?.[0]?.[0]?.transcript || '';
         setIsListening(false);
         if (transcript) {
-          void processUtterance(transcript, lang);
+          void processUtterance(transcript, lang, true);
         }
       };
       rec.onerror = () => {
@@ -445,149 +447,20 @@ export function App() {
 
   return (
     <div className="app-root">
-      {/* Slim Civic Role Switcher */}
-      {!kioskMode && (
-        <header className="role-bar" aria-label="Role Switcher">
-          <div className="role-bar-inner">
-            <div className="role-brand">
-              <span>SANGATH</span>
-              <span className="role-badge">BHASHINI + GOVT OF GOA</span>
+      {/* Unified Frosted Top Bar - Brand + Language + Accessibility + SOS */}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand-lockup">
+            <div className="brand-mark" aria-hidden="true">
+              <Mic size={20} />
             </div>
-            <div className="role-tabs">
-              <button
-                type="button"
-                className={`role-tab ${role === 'senior' ? 'active' : ''}`}
-                onClick={() => setRole('senior')}
-                data-testid="role-tab-senior"
-              >
-                <Mic size={14} /> Senior App
-              </button>
-              <button
-                type="button"
-                className={`role-tab ${role === 'officer' ? 'active' : ''}`}
-                onClick={() => setRole('officer')}
-                data-testid="role-tab-officer"
-              >
-                <Shield size={14} /> Beat Officer
-              </button>
-              <button
-                type="button"
-                className={`role-tab ${role === 'control' ? 'active' : ''}`}
-                onClick={() => setRole('control')}
-                data-testid="role-tab-control"
-              >
-                <Activity size={14} /> State Control
-              </button>
-              <button
-                type="button"
-                className={`role-tab ${role === 'bhashini' ? 'active' : ''}`}
-                onClick={() => setRole('bhashini')}
-                data-testid="role-tab-bhashini"
-              >
-                <Cpu size={14} /> BHASHINI API
-              </button>
-              <button
-                type="button"
-                className="role-tab role-tab-ghost"
-                onClick={() => {
-                  setRole('senior');
-                  setKioskMode(true);
-                }}
-                title="Hide role switcher for pure Senior Citizen view"
-              >
-                <Eye size={14} /> Pure Senior View
-              </button>
-              <button
-                type="button"
-                className="role-tab role-tab-ghost"
-                onClick={handleResetDemo}
-                title="Reset demo data"
-              >
-                <RotateCcw size={14} />
-              </button>
+            <div>
+              <h1 className="brand-title">{c.appName}</h1>
+              <p className="brand-sub">{c.tagline}</p>
             </div>
           </div>
-        </header>
-      )}
 
-      {kioskMode && (
-        <div style={{ textAlign: 'right', padding: '8px 16px 0', maxWidth: 720, margin: '0 auto', width: '100%' }}>
-          <button
-            type="button"
-            className="pill-btn"
-            style={{ minHeight: 38, fontSize: '0.78rem', padding: '4px 12px' }}
-            onClick={() => setKioskMode(false)}
-          >
-            Show Civic Switcher
-          </button>
-        </div>
-      )}
-
-      {/* MAIN CONTENT BY ROLE */}
-      {role === 'senior' && (
-        <main className="senior-shell">
-          <div className="senior-header">
-            <div className="senior-top-row">
-              <div className="brand-lockup">
-                <div className="brand-mark" aria-hidden="true">
-                  <Mic size={22} />
-                </div>
-                <div>
-                  <h1 className="brand-title">{c.appName}</h1>
-                  <p className="brand-sub">{c.tagline}</p>
-                </div>
-              </div>
-
-              <div className="utility-pills">
-                <button
-                  type="button"
-                  className="pill-btn"
-                  onClick={() => {
-                    const clip = resolveClipForLang(lang, 'greeting');
-                    setLastClipId(clip);
-                    playNaturalVoice(clip, `${c.greeting}. ${c.micSub}`, lang);
-                  }}
-                  aria-label={c.listenPage}
-                >
-                  <Volume2 size={17} /> {c.listenPage}
-                </button>
-                <button
-                  type="button"
-                  className={`pill-btn ${fontScale !== 'normal' ? 'active' : ''}`}
-                  onClick={() =>
-                    setFontScale((s) =>
-                      s === 'normal' ? 'large' : s === 'large' ? 'xlarge' : 'normal'
-                    )
-                  }
-                  aria-label="Increase text size"
-                  data-testid="font-scale-btn"
-                >
-                  <Type size={17} />
-                  {fontScale === 'normal' ? 'A+' : fontScale === 'large' ? 'A++' : 'A'}
-                </button>
-                <button
-                  type="button"
-                  className={`pill-btn ${highContrast ? 'active' : ''}`}
-                  onClick={() => setHighContrast((v) => !v)}
-                  aria-label="Toggle high contrast mode"
-                  data-testid="contrast-toggle-btn"
-                >
-                  <Contrast size={17} />
-                </button>
-                {screen !== 'sos' && (
-                  <button
-                    type="button"
-                    className="pill-btn pill-sos"
-                    onClick={() => setScreen('sos')}
-                    data-testid="top-sos-pill"
-                  >
-                    <ShieldAlert size={17} /> SOS
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Instant 1-Tap Native Language Selector */}
+          {role === 'senior' && (
             <div className="lang-strip" role="group" aria-label="Language Selector">
               {(['kok', 'mr', 'hi', 'en'] as LangCode[]).map((code) => (
                 <button
@@ -596,7 +469,6 @@ export function App() {
                   className={`lang-btn ${lang === code ? 'active' : ''}`}
                   onClick={() => {
                     setLang(code);
-                    // Clear stale old-language voice card so text & voice always match the active language
                     setPendingIntent(null);
                     setLastIntent(null);
                     setVoiceReply('');
@@ -612,7 +484,136 @@ export function App() {
                 </button>
               ))}
             </div>
+          )}
+
+          <div className="topbar-actions">
+            {role === 'senior' && (
+              <>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  onClick={() => {
+                    const clip = resolveClipForLang(lang, 'greeting');
+                    setLastClipId(clip);
+                    playNaturalVoice(clip, `${c.greeting}. ${c.micSub}`, lang);
+                  }}
+                  aria-label={c.listenPage}
+                >
+                  <Volume2 size={16} /> {c.listenPage}
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${fontScale !== 'normal' ? 'active' : ''}`}
+                  onClick={() =>
+                    setFontScale((s) =>
+                      s === 'normal' ? 'large' : s === 'large' ? 'xlarge' : 'normal'
+                    )
+                  }
+                  aria-label="Increase text size"
+                  data-testid="font-scale-btn"
+                >
+                  <Type size={16} />
+                  {fontScale === 'normal' ? 'A+' : fontScale === 'large' ? 'A++' : 'A'}
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${highContrast ? 'active' : ''}`}
+                  onClick={() => setHighContrast((v) => !v)}
+                  aria-label="Toggle high contrast mode"
+                  data-testid="contrast-toggle-btn"
+                >
+                  <Contrast size={16} />
+                </button>
+                {screen !== 'sos' && (
+                  <button
+                    type="button"
+                    className="pill-btn pill-sos"
+                    onClick={() => setScreen('sos')}
+                    data-testid="top-sos-pill"
+                  >
+                    <ShieldAlert size={16} /> SOS
+                  </button>
+                )}
+              </>
+            )}
+            {kioskMode && (
+              <button
+                type="button"
+                className="pill-btn"
+                onClick={() => setKioskMode(false)}
+              >
+                <Eye size={15} /> Views
+              </button>
+            )}
           </div>
+        </div>
+      </header>
+
+      {/* Whisper-Quiet Civic Views Strip (Hidden cleanly in Pure Senior Mode) */}
+      {!kioskMode && (
+        <div className="civic-strip" aria-label="Role Switcher">
+          <div className="civic-strip-inner">
+            <span className="civic-label">BHASHINI + Government of Goa</span>
+            <div className="role-tabs">
+              <button
+                type="button"
+                className={`role-tab ${role === 'senior' ? 'active' : ''}`}
+                onClick={() => setRole('senior')}
+                data-testid="role-tab-senior"
+              >
+                <Mic size={13} /> Senior App
+              </button>
+              <button
+                type="button"
+                className={`role-tab ${role === 'officer' ? 'active' : ''}`}
+                onClick={() => setRole('officer')}
+                data-testid="role-tab-officer"
+              >
+                <Shield size={13} /> Beat Officer
+              </button>
+              <button
+                type="button"
+                className={`role-tab ${role === 'control' ? 'active' : ''}`}
+                onClick={() => setRole('control')}
+                data-testid="role-tab-control"
+              >
+                <Activity size={13} /> State Control
+              </button>
+              <button
+                type="button"
+                className={`role-tab ${role === 'bhashini' ? 'active' : ''}`}
+                onClick={() => setRole('bhashini')}
+                data-testid="role-tab-bhashini"
+              >
+                <Cpu size={13} /> BHASHINI API
+              </button>
+              <button
+                type="button"
+                className="role-tab role-tab-ghost"
+                onClick={() => {
+                  setRole('senior');
+                  setKioskMode(true);
+                }}
+                title="Hide role strip for pure Senior Citizen view"
+              >
+                <Eye size={13} /> Pure Senior
+              </button>
+              <button
+                type="button"
+                className="role-tab role-tab-ghost"
+                onClick={handleResetDemo}
+                title="Reset demo data"
+              >
+                <RotateCcw size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MAIN CONTENT BY ROLE */}
+      {role === 'senior' && (
+        <main className={screen === 'home' ? 'senior-workspace' : 'senior-subshell'}>
 
           {screen === 'home' && (
             <SeniorHome
